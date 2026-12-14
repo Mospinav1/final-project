@@ -15,3 +15,11 @@
 ## D-10 HeliTrader is manual-only until it gives written permission (2026-12-14)
 The market-data expert re-read HeliTrader's terms (updated 2021-08-26). They forbid "commercial or other unauthorized use ... caching ... of material obtained through the Service" without written permission. Following the data-source policy's safe default, AeroPrice no longer reads HeliTrader automatically; users can still paste HeliTrader listings themselves. Helicopter comparables still come from GlobalAir and AvBuyer. If the owner gets written permission, move it back to `allowed` in `config/sources.json`.
 *Decided by the orchestrator as the safe default; the owner can reverse it.*
+
+## D-11 Pricing settings 2026-12-14.2: sourced engine overhaul costs (2026-12-14)
+The valuation analyst replaced assumed overhaul costs with published figures, recorded in `config/pricing-settings.json` and `knowledge/aviation-valuation-analyst/`:
+jet $962,000 per engine (P&WC PW530A flat rate), turboprop $400,000 (PT6A-27/-28), piston single $54,644 and piston twin $65,477 (Lycoming exchange prices), piston helicopter $328,350 (R44 Raven II overhaul). Piston TBO 2,000 h is sourced to Lycoming SI 1009BF.
+Still assumptions: the 15% damage-history discount (inside the published 5–25% range), jet and turboprop TBOs, turbine-helicopter values and the per-year rates.
+Also fixed: the engine reserve could exceed one full overhaul when a listing gave its own TBO.
+Known limit: one jet overhaul figure for all jets overstates small engines (e.g. FJ44) and understates large ones; per-engine-model figures are a future improvement.
+*Reviewed by the orchestrator; the owner can change any value.*
