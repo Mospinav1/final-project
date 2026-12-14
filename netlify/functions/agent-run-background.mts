@@ -19,7 +19,10 @@ export default async (req: Request) => {
     await db.from("agent_jobs").update({ status: "done", result: out, usage: out.usage, updated_at: new Date().toISOString() }).eq("id", id);
   } catch (e: any) {
     console.error("Agent job failed", id, e?.message);
-    await db.from("agent_jobs").update({ status: "failed", error: "The agent could not answer. Please try again.", updated_at: new Date().toISOString() }).eq("id", id);
+    // Only super admins can read agent jobs, so a short technical reason helps them fix the cause.
+    // API error messages never contain keys; strip anything that looks like one anyway.
+    const detail = String(e?.status ?? "") + " " + String(e?.message ?? "unknown").replace(/(sk-ant|github_pat|sb_secret)[\w-]*/g, "[redacted]").slice(0, 300);
+    await db.from("agent_jobs").update({ status: "failed", error: `The agent could not answer. Please try again. (Technical detail: ${detail.trim()})`, updated_at: new Date().toISOString() }).eq("id", id);
   }
 };
 
