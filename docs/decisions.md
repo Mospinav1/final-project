@@ -11,3 +11,7 @@
 | D-07 | 2026-12-14 | Name: **AeroPrice**. | |
 | D-08 | 2026-12-14 | Controller.com, Trade-A-Plane and AeroTrader: **never read automatically**; user may paste a listing in by hand. | Their terms or robots.txt forbid it. |
 | D-09 | 2026-12-14 | **PlaneFox is not used.** | Owner decision. Comparables come only from Claude web search/fetch on permitted sites (GlobalAir, AvBuyer, HeliTrader) and listings the user pastes in. No `PLANEFOX_TOKEN`. Expect fewer priced comparables for rare jets (D-04). |
+
+## D-10 HeliTrader is manual-only until it gives written permission (2026-12-14)
+The market-data expert re-read HeliTrader's terms (updated 2021-08-26). They forbid "commercial or other unauthorized use ... caching ... of material obtained through the Service" without written permission. Following the data-source policy's safe default, AeroPrice no longer reads HeliTrader automatically; users can still paste HeliTrader listings themselves. Helicopter comparables still come from GlobalAir and AvBuyer. If the owner gets written permission, move it back to `allowed` in `config/sources.json`.
+*Decided by the orchestrator as the safe default; the owner can reverse it.*

@@ -31,13 +31,21 @@ describe("adjustComparable (hand-calculated)", () => {
     expect(a.adjusted_usd).toBeCloseTo(4_846_320, 0);
     expect(a.weight).toBeCloseTo(1 / 2.5, 6);
   });
-  it("applies an engine reserve of $75/h (300k / 4,000 h)", () => {
+  it("applies an engine reserve of $240.50/h (962k / 4,000 h)", () => {
     const a = adjustComparable(subject({ engines: [{ hours_since_overhaul: 3000 }] as any }), comp({ engines: [{ hours_since_overhaul: 1000 }] }), S);
-    expect(a.adjusted_usd).toBeCloseTo(4_850_000, 0);
+    // 962,000 / 4,000 = 240.50 $/h; (1,000 - 3,000) * 240.50 = -481,000 -> 4,519,000
+    expect(a.adjusted_usd).toBeCloseTo(4_519_000, 0);
   });
   it("treats an engine on a maintenance program as having no reserve to pay", () => {
     const a = adjustComparable(subject({ engines: [{ hours_since_overhaul: 3000, program: "TAP" }] as any }), comp({ engines: [{ hours_since_overhaul: 3000 }] }), S);
-    expect(a.adjusted_usd).toBeCloseTo(5_225_000, 0);
+    // subject on TAP counts as 0 h used; 240.50 * (3,000 - 0) = +721,500 -> 5,721,500
+    expect(a.adjusted_usd).toBeCloseTo(5_721_500, 0);
+  });
+  it("uses the stated engine TBO for both the rate and the cap, so a reserve never exceeds one overhaul", () => {
+    const a = adjustComparable(subject({ engines: [{ hours_since_overhaul: 4900, tbo_hours: 5000 }] as any }), comp({ engines: [{ hours_since_overhaul: 0 }] }), S);
+    // TBO 5,000 (subject's): 962,000 / 5,000 = 192.40 $/h; (0 - 4,900) * 192.40 = -942,760 -> 4,057,240
+    // (before the fix: 240.50 * 4,900 = -1,178,450, more than a whole overhaul)
+    expect(a.adjusted_usd).toBeCloseTo(4_057_240, 0);
   });
   it("discounts 15% when the subject has damage history and the comparable has none", () => {
     const a = adjustComparable(subject({ damage_history: "yes" }), comp({ damage_history: "none" }), S);
@@ -101,7 +109,47 @@ describe("priceAircraft", () => {
     const subj = subject({ category: "helicopter-piston", make: "Robinson", model: "R44", variant: "Raven II", year: 2010, airframe_hours: 2100, engines: [{ hours_since_overhaul: 2100 }] as any });
     const comps = [0, 1, 2].map(() => heli({ year: 2010, airframe_hours: 2100, engines: [{ hours_since_overhaul: 500 }], price_usd: 350_000, price: { amount: 350_000, currency: "USD", on_request: false } }));
     const r = priceAircraft(subj, comps, S);
-    // reserve 250,000/2,200 = 113.64 $/h * (500 - 2100) = -181,818 -> 168,182 each
-    expect(r.mid_usd).toBe(168_000);
+    // reserve 328,350/2,200 = 149.25 $/h * (500 - 2,100) = -238,800 -> 111,200 each -> rounded 111,000
+    expect(r.mid_usd).toBe(111_000);
+  });
+});
+
+describe("hand-calculated worked examples (analyst, settings 2026-12-14.2)", () => {
+  it("turboprop: King Air B200GT, two PT6A engines", () => {
+    const subj = subject({ category: "turboprop", make: "Beechcraft", model: "King Air", variant: "B200GT", year: 2008, airframe_hours: 6000,
+      engines: [{ hours_since_overhaul: 1200 }, { hours_since_overhaul: 1200 }] as any, damage_history: "none" });
+    const c = comp({ category: "turboprop", make: "Beechcraft", model: "King Air", variant: "B200GT", year: 2006, airframe_hours: 6500,
+      engines: [{ hours_since_overhaul: 2400 }, { hours_since_overhaul: 3000 }], damage_history: "none",
+      price: { amount: 2_600_000, currency: "USD", on_request: false }, price_usd: 2_600_000 });
+    const a = adjustComparable(subj, c, S);
+    // Turboprop settings: year 5 %/yr, TBO 3,600 h, overhaul $400,000 -> 400,000 / 3,600 = 111.111 $/h
+    // 1. Year: 2008 - 2006 = +2 -> 2,600,000 * (1.05^2 - 1) = 2,600,000 * 0.1025 = +266,500   -> 2,866,500
+    // 2. Airframe: 6,000 - 6,500 = -500 h -> -1.6 % * (-0.5) = +0.8 % of 2,866,500 = +22,932  -> 2,889,432
+    // 3. Engine 1: 111.111 * (2,400 - 1,200) = +133,333.33                                    -> 3,022,765.33
+    //    Engine 2: 111.111 * (3,000 - 1,200) = +200,000.00                                    -> 3,222,765.33
+    // 4. Damage: both "none" -> no adjustment
+    // Weight: 1 / (1 + 2/2 + 500/1000 + 0 + 0) = 1 / 2.5 = 0.4
+    expect(a.adjustments.map((x) => Math.round(x.usd))).toEqual([266_500, 22_932, 133_333, 200_000]);
+    expect(a.adjusted_usd).toBeCloseTo(3_222_765.33, 1);
+    expect(a.weight).toBeCloseTo(0.4, 6);
+  });
+
+  it("turbine helicopter: Airbus H125 with damage history", () => {
+    const subj = subject({ category: "helicopter-turbine", make: "Airbus", model: "H125", variant: "H125", year: 2015, airframe_hours: 3000,
+      engines: [{ hours_since_overhaul: 1000, program: "none" }] as any, damage_history: "yes" });
+    const c = comp({ category: "helicopter-turbine", make: "Airbus", model: "H125", variant: "H125", year: 2017, airframe_hours: 2000,
+      engines: [{ hours_since_overhaul: 2500, program: "none" }], damage_history: "none",
+      price: { amount: 3_000_000, currency: "USD", on_request: false }, price_usd: 3_000_000 });
+    const a = adjustComparable(subj, c, S);
+    // Turbine-helicopter settings: year 5 %/yr, TBO 3,500 h, overhaul $350,000 -> 100 $/h; damage 15 %
+    // 1. Year: 2015 - 2017 = -2 -> 1.05^-2 = 1 / 1.1025 = 0.9070295
+    //    3,000,000 * (0.9070295 - 1) = -278,911.56                                             -> 2,721,088.44
+    // 2. Airframe: 3,000 - 2,000 = +1,000 h -> -1.6 % of 2,721,088.44 = -43,537.42              -> 2,677,551.02
+    // 3. Engine: 100 * (2,500 - 1,000) = +150,000                                              -> 2,827,551.02
+    // 4. Damage: subject "yes", comparable "none" -> -15 % of 2,827,551.02 = -424,132.65        -> 2,403,418.37
+    // Weight: 1 / (1 + 2/2 + 1,000/1,000 + 0 + 1) = 1 / 4 = 0.25
+    expect(a.adjustments.map((x) => Math.round(x.usd))).toEqual([-278_912, -43_537, 150_000, -424_133]);
+    expect(a.adjusted_usd).toBeCloseTo(2_403_418.37, 1);
+    expect(a.weight).toBeCloseTo(0.25, 6);
   });
 });

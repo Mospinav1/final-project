@@ -18,18 +18,14 @@
       "checked_on": "2026-12-14",
       "evidence": "https://www.avbuyer.com/robots.txt: User-agent * Crawl-delay: 1; disallows only /maintenance.html, *=undefined*, /item/upsell_counter, /compare-add, /articles/search/. Named bots MJ12bot, psbot, Yandex, PetalBot blocked. Terms https://www.avbuyer.com/terms-and-conditions (7.4k chars): advertiser/copyright text only, no scraping, robots or automated-access clause. Keep volume low (Crawl-delay 1 s).",
       "terms_status": "no automation clause"
-    },
-    {
-      "domain": "helitrader.com",
-      "categories": "helicopters",
-      "reason": "robots.txt blocks nothing; terms to re-read before launch",
-      "recheck_by": "before launch",
-      "checked_on": "2026-12-14",
-      "evidence": "https://helitrader.com/robots.txt (301 to non-www, then 200): User-agent * Disallow: (empty, nothing blocked). Terms https://helitrader.com/terms-of-use/ (last updated 2021-08-26): no scraping/robots clause, BUT the copyright section says: 'You may not in any way make commercial or other unauthorized use, by publication, re-transmission, distribution, performance, caching, or otherwise, of material obtained through the Service, except as permitted by the Copyright Act or other law or as expressly permitted in writing'. Ambiguous for a commercial app that caches facts for 6 h. Needs owner decision.",
-      "terms_status": "RISK: caching/commercial-use clause; owner decision needed"
     }
   ],
   "manual_only": [
+    {
+      "domain": "helitrader.com",
+      "reason": "Decision D-10: terms forbid commercial use or caching of material without written permission; manual paste only until HeliTrader gives written permission",
+      "evidence": "https://helitrader.com/robots.txt (301 to non-www, then 200): User-agent * Disallow: (empty, nothing blocked). Terms https://helitrader.com/terms-of-use/ (last updated 2021-08-26): no scraping/robots clause, BUT the copyright section says: 'You may not in any way make commercial or other unauthorized use, by publication, re-transmission, distribution, performance, caching, or otherwise, of material obtained through the Service, except as permitted by the Copyright Act or other law or as expressly permitted in writing'. Ambiguous for a commercial app that caches facts for 6 h. Needs owner decision."
+    },
     {
       "domain": "controller.com",
       "reason": "Terms of Use section 5 forbid scraping and automated access"
