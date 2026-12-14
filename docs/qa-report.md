@@ -1,7 +1,7 @@
 # QA report (2026-12-14, Tess)
 
 ## Run
-- `npx vitest run`: 6 files, 68 tests, 68 passed, 0 failed (new: tests/functions.test.ts, 20 tests).
+- `npx vitest run` (final run after all expert reviews, 2026-12-14): 7 files, 121 tests, 121 passed, 0 failed (includes tests/functions.test.ts, 20 tests, and tests/security.test.ts, 31 tests).
 - `npx tsc --noEmit`: clean.
 - `npx playwright test --trace off`: 12 passed, 0 failed (iPhone 15 and Pixel 7; new: tests/e2e/offline.spec.ts).
 
