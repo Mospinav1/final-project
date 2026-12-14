@@ -1,0 +1,14 @@
+{
+  "checked_on": "2026-12-14",
+  "allowed": [
+    { "domain": "globalair.com", "categories": "all", "reason": "robots.txt explicitly allows Claude-User and Claude-SearchBot (ai-input=yes)", "recheck_by": "2027-06-01" },
+    { "domain": "avbuyer.com", "categories": "all", "reason": "robots.txt allows generic agents; terms have no scraping clause", "recheck_by": "2027-06-01" },
+    { "domain": "helitrader.com", "categories": "helicopters", "reason": "robots.txt blocks nothing; terms to re-read before launch", "recheck_by": "before launch" }
+  ],
+  "manual_only": [
+    { "domain": "controller.com", "reason": "Terms of Use section 5 forbid scraping and automated access" },
+    { "domain": "trade-a-plane.com", "reason": "robots.txt disallows search and listing pages" },
+    { "domain": "aerotrader.com", "reason": "Same owner as Trade-A-Plane; treat the same" },
+    { "domain": "planefox.com", "reason": "Owner decision D-09" }
+  ]
+}

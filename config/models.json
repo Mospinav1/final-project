@@ -1,0 +1,7 @@
+{
+  "aliases": { "opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5" },
+  "valuation": "sonnet",
+  "photos": "sonnet",
+  "checked_on": "2026-12-14",
+  "source": "https://platform.claude.com/docs/en/about-claude/models/overview"
+}
