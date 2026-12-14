@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-14.1",
+  "version": "2026-12-14.2",
   "min_priced_comps": 3,
   "year_window": 3,
   "year_window_wide": 5,
@@ -11,17 +11,35 @@
   },
   "damage_history_pct": {
     "value": 15,
-    "source": "ASSUMPTION: not yet sourced. The valuation analyst must find a published figure before launch (docs/decisions.md)."
+    "source": "ASSUMPTION (bounded by published ranges, checked 2026-12-14). No authoritative single figure exists: VREF (2024-01-08) says 'there is no formula'; the Aircraft Bluebook user guide gives no percentage and says to use an appraiser. Published ranges: 'one publication suggests deducting 5 to 25 percent for damage history' (AvWeb, 1998-08-30, https://avweb.com/features_old/what-should-you-pay-for-that-aircraft/); Aircraft Bluebook handbook, via appraiser Jeremy Cox, puts missing logbooks at -10% to -25% (AvBuyer, 2016-08-17, https://www.avbuyer.com/articles/maintenance-repair-overhaul/what-s-the-impact-of-damage-on-aircraft-value-86956). 15% sits mid-range. Applied only when both sides report damage status."
   },
   "categories": {
-    "jet":               { "year_rate_pct": 6, "engine_tbo_hours": 4000, "engine_overhaul_usd": 300000 },
-    "turboprop":         { "year_rate_pct": 5, "engine_tbo_hours": 3600, "engine_overhaul_usd": 350000 },
-    "piston-single":     { "year_rate_pct": 3, "engine_tbo_hours": 2000, "engine_overhaul_usd": 45000 },
-    "piston-twin":       { "year_rate_pct": 4, "engine_tbo_hours": 2000, "engine_overhaul_usd": 45000 },
-    "helicopter-turbine":{ "year_rate_pct": 5, "engine_tbo_hours": 3500, "engine_overhaul_usd": 350000 },
-    "helicopter-piston": { "year_rate_pct": 4, "engine_tbo_hours": 2200, "engine_overhaul_usd": 250000 }
+    "jet": {
+      "year_rate_pct": 6, "engine_tbo_hours": 4000, "engine_overhaul_usd": 962000,
+      "source": "Overhaul: P&WC flat-rate overhaul PW530A, US$962,000 (2027 pricing), https://www.rtx.com/en/prattwhitney/lp/smart-turbofan-lp (checked 2026-12-14); the only official published light-jet overhaul price found. TBO: ASSUMPTION 4,000 h off-program; Williams FJ44 is 5,000 h for TAP-enrolled engines (AOPA 2014-10-21, https://aopa.org/news-and-media/all-news/2014/october/21/williams-extends-fj44-inspection-interval). year_rate_pct: ASSUMPTION."
+    },
+    "turboprop": {
+      "year_rate_pct": 5, "engine_tbo_hours": 3600, "engine_overhaul_usd": 400000,
+      "source": "Overhaul: P&WC 2027 PT6A flat-rate overhaul prices range US$344,000 (-21) to US$478,000 (-41); PT6A-27/-28 US$400,000; https://www.rtx.com/prattwhitney/services/pwc-engine-services/maintenance-repair-overhaul/pwcsmart/pt6a-engines (checked 2026-12-14). TBO: ASSUMPTION 3,600 h (common PT6A value; P&WC lists a 4,000 h basic TBO for PT6A-140). year_rate_pct: ASSUMPTION."
+    },
+    "piston-single": {
+      "year_rate_pct": 3, "engine_tbo_hours": 2000, "engine_overhaul_usd": 54644,
+      "source": "TBO: Lycoming SI 1009BF (2026-07-20), 'Overhaul' column, 2,000 h for O-320/O-360/IO-360/O-540/IO-540-C,-D,-K (factory new/rebuilt first run 2,600 h), https://www.lycoming.com/sites/default/files/file/2026-07/SI1009BF_%20TBO_Schedule.pdf. Overhaul: Lycoming O-360-A3A rebuilt engine, exchange price US$54,644 plus refundable US$24,000 core charge, Aircraft Spruce (https://www.aircraftspruce.com/catalog/pnpages/07-23210.php, checked 2026-12-14). year_rate_pct: ASSUMPTION."
+    },
+    "piston-twin": {
+      "year_rate_pct": 4, "engine_tbo_hours": 2000, "engine_overhaul_usd": 65477,
+      "source": "TBO: Lycoming SI 1009BF, 2,000 h overhaul column (as piston-single). Overhaul per engine: Lycoming IO-360-A1B6 rebuilt engine, exchange US$65,477 before core charge, Aircraft Spruce (https://www.aircraftspruce.com/catalog/pnpages/07-23301.php, checked 2026-12-14); ASSUMPTION that this is representative: six-cylinder twins (IO-540, IO-550) cost more. year_rate_pct: ASSUMPTION."
+    },
+    "helicopter-turbine": {
+      "year_rate_pct": 5, "engine_tbo_hours": 3500, "engine_overhaul_usd": 350000,
+      "source": "ASSUMPTION for all three values: no official published overhaul price found. Reference point: Safran Arriel 2D TBO raised 25% to 5,000 h (AIN 2018-06-27, https://ainonline.com/aviation-news/business-aviation/2018-06-27/safran-boosts-arriel-2d-tbo-25-percent), so 3,500 h is conservative for Arriel-powered types."
+    },
+    "helicopter-piston": {
+      "year_rate_pct": 4, "engine_tbo_hours": 2200, "engine_overhaul_usd": 328350,
+      "source": "Robinson R44 Raven II 2,200 h overhaul, Robinson 'R44 Raven II Estimated Operating Cost, 2026' as quoted by CRAFT (https://www.flycraft.com/ownership-cost/robinson-r44-raven-ii-ownership-operating-costs, checked 2026-12-14; Robinson PDF itself not retrievable): engine overhaul US$91,900 + aircraft overhaul parts kit US$207,200 + labour 225 h x US$130 = US$29,250; total US$328,350. Engine and airframe overhaul fall due together at 2,200 h / 12 years, so the whole overhaul is treated as one component-life reserve. R22 and R44 Cadet are cheaper: ASSUMPTION that Raven II is representative. year_rate_pct: ASSUMPTION (R44 listing fit ~3.8%/yr, research 2026-12-14)."
+    }
   },
-  "categories_source": "ASSUMPTION: starting values. Year rates informed by public listing fits (about 8%/yr CitationJet family, 3.8%/yr R44; research 2026-12-14). TBO and overhaul costs are typical round figures and must be replaced per engine model by the valuation analyst.",
+  "categories_source": "Per-category sources are in each category's 'source'. year_rate_pct is an ASSUMPTION in every category (no published depreciation rates; informed by public listing fits: ~8%/yr CitationJet family, ~3.8%/yr R44, research 2026-12-14). A listing's own engine tbo_hours overrides engine_tbo_hours.",
   "condition_signals_pct": {
     "paint_poor": -2,
     "interior_poor": -2,

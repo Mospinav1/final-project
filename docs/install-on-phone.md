@@ -21,4 +21,4 @@ iPhone never shows an "Install" button by itself; the Share menu is the only way
 - Turn on airplane mode and open the app: the app screens still load. A new valuation says it needs a connection.
 
 ## Most common mistake
-Installing before signing in is fine, but on iPhone people use Chrome or the link inside another app (Mail, WhatsApp); those have no Add to Home Screen. Open the link in Safari first. If the icon looks wrong after a design change, delete the home-screen icon and add it again; iPhone does not refresh it.
+Installing before signing in is fine, but on iPhone people often open the link in Chrome or inside another app (Mail, WhatsApp), where Add to Home Screen is missing or limited. Open the link in Safari first. If the icon looks wrong after a design change, delete the home-screen icon and add it again; iPhone does not refresh it.

@@ -20,6 +20,11 @@ let pollTimer = null;
 async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   try { cfg = await (await fetch("/api/config")).json(); } catch { cfg = null; }
+  if (!cfg && !navigator.onLine) {
+    main.innerHTML = `<h1>You're offline</h1><p class="notice">AeroPrice needs a connection to sign in and to value aircraft. Your past results are saved in your account and will show again when you're back online.</p>${howItWorksHtml()}`;
+    window.addEventListener("online", () => location.reload(), { once: true });
+    return;
+  }
   if (!cfg?.supabaseUrl || !cfg?.supabasePublishableKey) {
     main.innerHTML = `<h1>Almost ready</h1><p class="notice">AeroPrice isn't connected to its database yet. The site owner needs to add the Supabase settings in Netlify.</p>${howItWorksHtml()}`;
     return;
@@ -85,7 +90,7 @@ function signIn(message = "") {
   show(`
     <h1>Price an aircraft from today's market</h1>
     <p class="muted">Enter an aircraft's details and AeroPrice compares asking prices of similar aircraft for sale.</p>
-    <div class="card glass">
+    <div class="card">
       <h2 style="margin-top:0">Sign in</h2>
       <p class="small muted">Signing in keeps your valuations and lets us limit usage fairly.</p>
       <button class="btn secondary block" id="google" type="button">Continue with Google</button>
@@ -144,7 +149,7 @@ function valueForm() {
     <h1>New valuation</h1>
     <p class="muted">The more you fill in, the better the comparison. Fields marked * are required; everything else is optional.</p>
     ${cfg.valuationsEnabled ? "" : `<p class="notice" role="status">New valuations are paused right now. You can still open your past results in History.</p>`}
-    <form id="vf" class="card glass" novalidate>
+    <form id="vf" class="card" novalidate>
       <label for="category">Type of aircraft *</label>
       <select id="category" required>${CATEGORIES.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
       <div class="row">
@@ -293,19 +298,24 @@ async function resizeImage(file, max = 1568) {
 }
 
 // ---------- result ----------
-async function result(id) {
-  show(`<p class="loading" role="status">Loading…</p>`, "Valuation");
+async function result(id, polling = false, failures = 0) {
+  if (!polling) show(`<p class="loading" role="status">Loading…</p>`, "Valuation");
   let v;
   try { v = await api(`/api/valuations/${encodeURIComponent(id)}`); }
-  catch (e) { return show(`<h1>Couldn't open this valuation</h1><p class="notice error" role="alert">${esc(e.message)}</p><a class="btn secondary" href="#/history">Back to history</a>`, "Error"); }
+  catch (e) {
+    // While a valuation runs, ride out short network blips instead of giving up on the first error.
+    if (polling && failures < 5) { pollTimer = setTimeout(() => { if (location.hash === `#/v/${id}`) result(id, true, failures + 1); }, 6000); return; }
+    return show(`<h1>Couldn't open this valuation</h1><p class="notice error" role="alert">${esc(e.message)}</p><a class="btn secondary" href="#/history">Back to history</a>`, "Error"); }
   const s = v.input?.subject ?? {};
   const title = `${s.year ?? ""} ${s.make ?? ""} ${s.model ?? ""} ${s.variant ?? ""}`.trim();
   if (v.status === "queued" || v.status === "running") {
-    show(`<h1>${esc(title)}</h1>
-      <div class="card glass progress" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div>
-      <div><strong>${esc(v.progress || "Working…")}</strong><p class="small muted">This usually takes 1 to 3 minutes. You can leave this page; the result will be in History.</p></div></div>
+    if (polling && $("#progress-text")) { $("#progress-text").textContent = v.progress || "Working…"; }
+    else show(`<h1>${esc(title)}</h1>
+      <div class="card progress" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div>
+      <div><strong id="progress-text">${esc(v.progress || "Working…")}</strong><p class="small muted">This usually takes 1 to 3 minutes. You can leave this page; the result will be in History.</p></div></div>
       <p><a href="#/history">Go to History</a></p>`, "Valuing…");
-    pollTimer = setTimeout(() => { if (location.hash === `#/v/${id}`) result(id); }, 4000);
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(() => { if (location.hash === `#/v/${id}`) result(id, true); }, 4000);
     return;
   }
   if (v.status === "failed") { show(`<h1>${esc(title)}</h1><p class="notice error" role="alert">${esc(v.error || "The valuation failed.")} You can try again; your details are kept.</p><a class="btn" id="again" href="#/">Try again</a>`, "Valuation failed"); $("#again").addEventListener("click", () => { try { sessionStorage.setItem("aeroprice-prefill", JSON.stringify(s)); } catch {} }); return; }
@@ -323,7 +333,7 @@ async function result(id) {
   show(`
     <h1>${esc(title)}</h1>
     <p class="muted small">${esc(new Date(v.created_at).toLocaleString())}</p>
-    <section class="card glass" aria-labelledby="mp">
+    <section class="card" aria-labelledby="mp">
       <h2 id="mp" style="margin-top:0">Estimated market price (asking)</h2>
       ${priced ? `
         <p class="price">${usd(r.mid_usd)}</p>
@@ -340,14 +350,14 @@ async function result(id) {
          <a class="btn" id="again" href="#/">Start again and add listings</a>`}
       <p class="small muted" style="margin-top:12px">${esc(r.disclaimer || DISCLAIMER)}</p>
     </section>
-    ${priced ? `<section class="card glass">
+    ${priced ? `<section class="card">
       <h2 style="margin-top:0">Comparables used (${comps.length})</h2>
       <p class="small muted">Each is an aircraft for sale. Its asking price is adjusted to match yours; "weight" is how much it counts.</p>
       ${comps.map((u) => compHtml(u)).join("")}
     </section>` : ""}
-    ${(r.subject_adjustments ?? []).length ? `<section class="card glass"><h2 style="margin-top:0">Adjustments for your aircraft</h2>${adjList(r.subject_adjustments)}</section>` : ""}
-    ${cond?.notes?.length ? `<section class="card glass"><h2 style="margin-top:0">What we noticed in your photos</h2><ul>${cond.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></section>` : ""}
-    ${excluded.length ? `<details class="card glass"${priced ? "" : " open"}><summary>${priced ? "Listings found but not used" : "Listings we found"} (${excluded.length})</summary>${found(excluded)}</details>`
+    ${(r.subject_adjustments ?? []).length ? `<section class="card"><h2 style="margin-top:0">Adjustments for your aircraft</h2>${adjList(r.subject_adjustments)}</section>` : ""}
+    ${cond?.notes?.length ? `<section class="card"><h2 style="margin-top:0">What we noticed in your photos</h2><ul>${cond.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></section>` : ""}
+    ${excluded.length ? `<details class="card"${priced ? "" : " open"}><summary>${priced ? "Listings found but not used" : "Listings we found"} (${excluded.length})</summary>${found(excluded)}</details>`
       : priced ? "" : `<p class="small muted">We didn't find any listings for this variant on the sites AeroPrice reads.</p>`}
     <p class="small muted">Prices converted to US dollars with European Central Bank rates where needed. Settings version ${esc(r.settings_version || "")}.</p>
     <div class="actions"><a class="btn${priced ? "" : " secondary"}" href="#/">New valuation</a><a class="btn secondary" href="#/history">History</a></div>`, title);
@@ -373,15 +383,15 @@ async function history() {
   show(`<h1>History</h1><p class="loading" role="status">Loading…</p>`, "History");
   try {
     const { valuations } = await api("/api/valuations");
-    show(`<h1>History</h1>${valuations.length ? `<ul class="list card glass">${valuations.map((v) => `<li><a href="#/v/${esc(v.id)}"><span>${esc(v.title)}<br><span class="small muted">${esc(new Date(v.created_at).toLocaleDateString())}</span></span>
+    show(`<h1>History</h1>${valuations.length ? `<ul class="list card">${valuations.map((v) => `<li><a href="#/v/${esc(v.id)}"><span>${esc(v.title)}<br><span class="small muted">${esc(new Date(v.created_at).toLocaleDateString())}</span></span>
       <span class="num">${v.status === "done" ? (v.mid_usd ? usd(v.mid_usd) : "No price (too few listings)") : v.status === "failed" ? "Failed" : "Working…"}</span></a></li>`).join("")}</ul>`
-      : `<div class="card glass"><p>No valuations yet. Your results will be saved here.</p><a class="btn" href="#/">Value an aircraft</a></div>`}`, "History");
+      : `<div class="card"><p>No valuations yet. Your results will be saved here.</p><a class="btn" href="#/">Value an aircraft</a></div>`}`, "History");
   } catch (e) { show(`<h1>History</h1><p class="notice error">${esc(e.message)}</p>`, "History"); }
 }
 
 // ---------- how it works ----------
 function howItWorksHtml() {
-  return `<div class="card glass">
+  return `<div class="card">
     <h2 style="margin-top:0">What AeroPrice does</h2>
     <ol>
       <li><strong>Finds comparables.</strong> Claude searches listing sites that allow it (GlobalAir, AvBuyer, HeliTrader) for the same make, model and exact variant, within a few years of yours. You can add listings from other sites yourself.</li>
@@ -403,7 +413,7 @@ async function agentsList() {
   try {
     const { agents } = await api("/api/agents");
     show(`<h1>Agents</h1><p class="muted">The team that built AeroPrice. Chat with one to ask a question or propose a change; nothing is committed until you approve it.</p>
-      <div class="agents">${agents.map((a) => `<a class="card glass" href="#/agents/chat/${esc(a.id)}">
+      <div class="agents">${agents.map((a) => `<a class="card" href="#/agents/chat/${esc(a.id)}">
         <span class="tag">${esc(a.model)}</span><h3>${esc(a.persona)} <span class="small muted">· ${esc(a.id)}</span></h3>
         <p class="small">${esc(a.personality)}</p><p class="small muted">${esc(a.description.slice(0, 140))}…</p></a>`).join("")}</div>`, "Agents");
   } catch (e) { show(`<h1>Agents</h1><p class="notice error">${esc(e.message)}</p>`, "Agents"); }
@@ -419,7 +429,7 @@ async function agentChat(agentId) {
   show(`<p><a href="#/agents">‹ Agents</a></p><h1>${esc(a.persona)}</h1><p class="muted small">${esc(a.id)} · ${esc(a.model)} · ${esc(a.personality || "")}</p>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div id="proposal"></div>
-    <form id="cf" class="card glass">
+    <form id="cf" class="card">
       <label for="cm">Message</label><textarea id="cm" required maxlength="8000" placeholder="Ask a question or describe a change…"></textarea>
       <p id="cerr" role="alert" class="small"></p>
       <button class="btn" type="submit">Send</button>
@@ -451,12 +461,12 @@ async function agentChat(agentId) {
 
 function drawProposal(job, a) {
   const p = job.result.proposal;
-  $("#proposal").innerHTML = `<section class="card glass"><h2 style="margin-top:0">Proposed change</h2><p>${esc(p.summary)}</p>
+  $("#proposal").innerHTML = `<section class="card"><h2 style="margin-top:0">Proposed change</h2><p>${esc(p.summary)}</p>
     ${p.files.map((f) => `<h3 class="small">${esc(f.path)} ${f.old == null ? "(new file)" : ""}</h3><div class="diff">${diffHtml(f.old ?? "", f.content)}</div>`).join("")}
     <p class="small muted">Approve commits this to GitHub; Netlify then redeploys the app in about a minute.</p>
     <p id="perr" role="alert" class="small"></p>
     <div class="actions"><button class="btn" id="approve" type="button">Approve and commit</button><button class="btn secondary" id="reject" type="button">Reject</button></div></section>`;
-  const done = (html) => { $("#proposal").innerHTML = `<section class="card glass">${html}</section>`; };
+  const done = (html) => { $("#proposal").innerHTML = `<section class="card">${html}</section>`; };
   $("#approve").onclick = async () => {
     $("#approve").disabled = true;
     try { const r = await api(`/api/agents/jobs/${job.id}/approve`, { method: "POST", body: "{}" }); done(`<p><strong>Committed</strong> as <code>${esc(r.commit_sha.slice(0, 7))}</code>. Netlify is redeploying the app.</p>`); }

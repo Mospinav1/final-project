@@ -8,7 +8,7 @@
 |---|---|---|---|
 | **PlaneFox** (planefox.com) | Aggregator, ~3,800 listings. | Public API, but terms restrict automated use. | **Not used (owner decision D-09).** |
 | **GlobalAir.com** | US listings, all categories incl. jets and helicopters. Shows "average asking price" per model. | robots.txt explicitly allows **Claude-User** and **Claude-SearchBot** with `Content-Signal: search=yes, ai-input=yes, ai-train=no`. Terms: no scraping clause; content is copyrighted. | **Yes, through Claude web search/fetch**, linking back to each listing, not copying photos. |
-| **HeliTrader** (helitrader.com) | ~340 helicopters, by Vertical Magazine. | robots.txt: `Disallow:` (nothing blocked). Terms page exists (2021); we found no scraping clause in the excerpt, so **re-check before launch**. | **Yes (helicopters), via Claude web fetch**, re-check terms. |
+| **HeliTrader** (helitrader.com) | ~340 helicopters, by Vertical Magazine. | robots.txt: `Disallow:` (nothing blocked). Terms (updated 2021-08-26) have no scraping clause, but the copyright section forbids "commercial or other unauthorized use ... caching ... of material obtained through the Service" (re-read 2026-12-14). | **Helicopters only, via Claude web fetch, kept for now; owner decision needed** (ask HeliTrader for written permission or move to manual-only). |
 | **AvBuyer** (avbuyer.com) | Worldwide jets, turboprops, helicopters. | robots.txt allows generic bots (blocks some named crawlers). Terms have no scraping clause. | **Probably OK via Claude web search** at low volume; mark as "medium confidence". |
 | **JamesEdition** | Luxury jets/helicopters. | robots.txt `Allow: /`. Terms not checked. | Optional, check terms first. |
 | **Controller.com** (Sandhills) | The biggest US marketplace: ~1,400 jets, ~530 turbine helicopters. | **Terms §5 explicitly forbid** scraping, robots, spiders, data-extraction tools. | **No automated access.** Block it in `blocked_domains`. User can paste a Controller listing manually. |
@@ -16,6 +16,12 @@
 | **AeroTrader** (Trader Interactive) | US. | Same owner as Trade-A-Plane; assume same policy. | **No.** Manual paste only. |
 | **JETNET, AMSTAT, Aircraft Bluebook, Vref, Asset Insight** | Professional fleet and value data (incl. sold prices). | Paid APIs, price on request. | Out of scope (owner decided: asking prices only, free sources). |
 | **FAA Aircraft Registry** | US N-numbers: year, make, model, serial. | Public downloadable database (ReleasableAircraft). robots.txt disallows the `aircraftinquiry/*.asp` pages, so use the download, not the web pages. | **Nice-to-have**: autofill from N-number. |
+
+## Re-check log (2026-12-14, Mira)
+- globalair.com: robots.txt still allows Claude-User/Claude-SearchBot (`ai-input=yes`). Its legal page returned 403 to our client, so terms not re-read this time.
+- avbuyer.com: robots.txt `Crawl-delay: 1`, no listing paths disallowed; terms have no automation clause.
+- helitrader.com: robots.txt blocks nothing; terms contain the caching/commercial-use clause above.
+- Full evidence is in `config/sources.json`. Code also enforces: http(s) URLs only, source label taken from the URL, HeliTrader helicopters only.
 
 ## The plan that follows from this
 1. **Primary:** Claude's **web search + web fetch** tools on the server, with `allowed_domains` limited to the sites marked "Yes" above. Web fetch also refuses pages blocked by robots.txt (it returns `url_not_allowed`), so it's a second safety net.

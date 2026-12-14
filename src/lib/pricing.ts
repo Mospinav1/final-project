@@ -90,11 +90,14 @@ export function adjustComparable(subject: Subject, comp: Comparable, s: PricingS
   }
 
   // 3. Engines (reserve vs TBO; programs count as no reserve)
+  // One TBO per engine position for BOTH sides (same variant = same engine), so the reserve rate and the
+  // hours cap agree and a reserve can never exceed one overhaul. Subject's stated TBO wins, then the listing's.
   const n = Math.min(subject.engines.length, comp.engines.length);
-  const perHour = cat.engine_overhaul_usd / cat.engine_tbo_hours;
   for (let i = 0; i < n; i++) {
-    const us = engineHoursUsed(subject.engines[i], cat.engine_tbo_hours);
-    const uc = engineHoursUsed(comp.engines[i], cat.engine_tbo_hours);
+    const tbo = subject.engines[i].tbo_hours ?? comp.engines[i].tbo_hours ?? cat.engine_tbo_hours;
+    const perHour = cat.engine_overhaul_usd / tbo;
+    const us = engineHoursUsed({ ...subject.engines[i], tbo_hours: tbo }, tbo);
+    const uc = engineHoursUsed({ ...comp.engines[i], tbo_hours: tbo }, tbo);
     if (us == null || uc == null || us === uc) continue;
     const usd = perHour * (uc - us);
     const why = enrolled(subject.engines[i]) || enrolled(comp.engines[i])

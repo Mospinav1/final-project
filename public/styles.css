@@ -97,3 +97,6 @@ details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: 
 .btn.danger { color: #fff; }
 @media (prefers-color-scheme: dark) { .btn.danger { background: #b42318; } .pill.high, .pill.medium, .pill.low { background: rgba(255, 255, 255, .04); } }
 @media (prefers-contrast: more) { :root { --line: rgba(128, 128, 128, .6); --muted: inherit; } }
+.error-text { color: var(--bad); font-weight: 600; }
+.error-text:not(:empty)::before { content: "⚠︎ "; }
+.tabbar a svg { margin-bottom: 2px; }
