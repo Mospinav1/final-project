@@ -9,6 +9,9 @@ Checked against the Netlify docs on 2026-12-14. Build proved locally with `netli
 4. After you sign in once, make yourself super admin by hand in SQL (run `supabase/manual/promote-super-admin.sql`). Nobody can promote themselves.
 
 ## 2. Create the Netlify site
+
+> Done on 2026-12-14: the site **aeroprice** exists at https://aeroprice.netlify.app (first deploy uploaded from the repo). Still to do in Netlify: *Project configuration > Build & deploy > Link repository* to `mospinav1/final-project`, branch `main`, so Agent Console commits redeploy automatically.
+
 1. Netlify > Add new site > Import an existing project > GitHub > repo `mospinav1/final-project`.
 2. Branch to deploy: `main`. Build command `npm run build` and publish directory `public` come from `netlify.toml`; leave the UI fields as detected. Functions directory `netlify/functions` also comes from the file.
 3. Before the first deploy (Site configuration > Environment variables), add the variables below. Do not deploy without `SUPABASE_*` and `ANTHROPIC_API_KEY`.

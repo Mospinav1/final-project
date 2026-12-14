@@ -6,6 +6,8 @@ Enter an aircraft (jet, turboprop, piston or helicopter): year, make, model, hou
 
 Built by a team of 14 AI agents for an AI-class final project.
 
+**Live app:** https://aeroprice.netlify.app
+
 | What | Where |
 |---|---|
 | Research (official docs) | [docs/README.md](docs/README.md) |
