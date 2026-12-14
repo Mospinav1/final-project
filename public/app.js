@@ -1,6 +1,6 @@
 // AeroPrice front end: a small single-page app with hash routes. No build step.
 // Supabase handles sign-in in the browser with the PUBLISHABLE key only; all secret work happens in Netlify Functions.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.0";
+import { createClient } from "/vendor/supabase.js";
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const main = $("#main");

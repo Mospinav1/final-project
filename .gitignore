@@ -5,3 +5,6 @@ node_modules/
 playwright-report/
 test-results/
 src/generated/
+public/vendor/
+.claude/skills/netlify-*/
+!.claude/skills/netlify-functions/

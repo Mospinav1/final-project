@@ -12,5 +12,6 @@ test("offline: app shell loads from the service worker cache after a first visit
   await page.reload();
   await expect(page.locator("body")).not.toBeEmpty();
   await expect(page.getByRole("heading").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /offline|Almost ready|Sign in/i }).first()).toBeVisible();
   await context.setOffline(false);
 });

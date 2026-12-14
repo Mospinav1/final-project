@@ -18,7 +18,7 @@ const priced = {
 
 async function setup(page: Page, opts: { signedIn: boolean; role?: string }) {
   await page.addInitScript((f) => { (window as any).__fake = f; }, opts);
-  await page.route("https://esm.sh/**", (r) => r.fulfill({ contentType: "text/javascript", body: fake }));
+  await page.route("**/vendor/supabase.js", (r) => r.fulfill({ contentType: "text/javascript", body: fake }));
   await page.route("**/api/config", (r) => r.fulfill({ json: { supabaseUrl: "https://x.supabase.co", supabasePublishableKey: "pk", valuationsEnabled: true, agentConsoleEnabled: true, dailyLimitPerUser: 5 } }));
 }
 

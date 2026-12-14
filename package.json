@@ -5,7 +5,7 @@
   "type": "module",
   "description": "AeroPrice: aircraft market price from current asking prices of comparable aircraft.",
   "scripts": {
-    "build": "node scripts/build-agents.mjs",
+    "build": "node scripts/build-agents.mjs && node scripts/build-vendor.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test --trace off",
@@ -26,6 +26,7 @@
     "@netlify/functions": "^4.0.0",
     "@playwright/test": "^1.55.0",
     "@types/node": "^22.0.0",
+    "esbuild": "^0.28.0",
     "typescript": "^5.9.0",
     "vitest": "^3.2.0"
   }

@@ -1,19 +1,12 @@
 // AeroPrice service worker (skill: pwa-essentials).
-// Caches the app shell (+ the pinned supabase-js module the shell imports). Never caches /api/ or Supabase calls/tokens.
-const VERSION = "aeroprice-v2";
-const SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/icons/apple-touch-icon.png"];
-const MODULE_HOST = "https://esm.sh/"; // app.js imports supabase-js from here; without a cached copy the app cannot start offline.
+// Caches the app shell (including the bundled supabase-js in /vendor/). Never caches /api/ or Supabase calls/tokens.
+const VERSION = "aeroprice-v3";
+const SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/icons/apple-touch-icon.png", "/vendor/supabase.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
     await c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })));
-    // Pre-cache the module imported by app.js (CORS request, so the module loader can use it). Best effort.
-    try {
-      const src = await (await c.match("/app.js")).text();
-      const urls = [...src.matchAll(/from\s+["'](https:\/\/esm\.sh\/[^"']+)["']/g)].map((m) => m[1]);
-      await Promise.all(urls.map(async (u) => { const r = await fetch(u, { mode: "cors" }); if (r.ok) await c.put(u, r); }));
-    } catch { /* online use still works; the module is cached on first use below */ }
     await self.skipWaiting();
   })());
 });
@@ -28,7 +21,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   const sameOrigin = url.origin === location.origin;
   if (sameOrigin && url.pathname.startsWith("/api/")) return; // network only: user data and tokens never cached
-  if (!sameOrigin && !req.url.startsWith(MODULE_HOST)) return; // Supabase, photos etc. untouched
+  if (!sameOrigin) return; // Supabase, photos etc. untouched
   e.respondWith(
     fetch(req).then((res) => {
       if (res.ok && res.type !== "opaque") { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
