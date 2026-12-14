@@ -2,6 +2,10 @@
 
 Checked against the Netlify docs on 2026-12-14. Build proved locally with `netlify build --offline` (all 5 functions bundled) and `netlify dev` (API routes answered).
 
+## Status on 2026-12-14
+- Done by the orchestrator (with the owner's approval): Supabase project **aeroprice** (`nnfkcdhsmepsxxobxwaj`, us-east-2) created, both migrations applied, security advisor clean (one INFO: `agent_jobs` has no policies, by design). Netlify site **aeroprice** created and deployed; non-secret variables set: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GITHUB_REPO`, `GITHUB_BRANCH`.
+- Still for the owner: steps 1.2 (URL configuration + Google), the three secrets (`SUPABASE_SECRET_KEY`, `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`), the spend limit, linking the repo in Netlify, then 1.4 (promote yourself).
+
 ## 1. Supabase first
 1. Create a Supabase project. In the SQL editor run `supabase/migrations/*.sql` in filename order .
 2. In Authentication > URL configuration, set Site URL to your Netlify URL once you have it (step 2) and add it to the redirect URLs. Enable Email and Google sign-in.
