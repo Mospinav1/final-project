@@ -1,6 +1,6 @@
 // AeroPrice service worker (skill: pwa-essentials).
 // Caches the app shell (including the bundled supabase-js in /vendor/). Never caches /api/ or Supabase calls/tokens.
-const VERSION = "aeroprice-v3";
+const VERSION = "aeroprice-v4";
 const SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/icons/apple-touch-icon.png", "/vendor/supabase.js"];
 
 self.addEventListener("install", (e) => {
