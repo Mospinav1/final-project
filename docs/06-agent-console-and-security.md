@@ -10,7 +10,7 @@
 2. **Secrets only in Netlify environment variables**, never in the browser, the repo or a chat: `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `PLANEFOX_TOKEN` (if used). The browser only gets `SUPABASE_URL` and the **publishable** key.
 3. **Fine-grained GitHub token**: one repository only, *Contents: read and write*, 90-day expiry.
 4. **Path allow-list**: agents may change only `public/**`, `src/**`, `config/pricing-settings.json`, `knowledge/**`, `docs/**`, and never `netlify/functions/**` auth code, `.github/**`, `netlify.toml`, or `supabase/migrations/**` without a second confirmation.
-5. **Rate limits and spend caps**: per-user daily valuation limit; separate Anthropic workspace with a monthly spend limit; `max_uses` on web tools.
+5. **Rate limits and spend caps** (anyone can run valuations, D-06): sign-in required, per-user daily limit (start: 5/day), global daily cap, CAPTCHA-free but email-verified accounts; separate Anthropic workspace with a monthly spend limit; `max_uses` on web tools.
 6. **Treat fetched pages and user text as data** (prompt-injection defence): strict output schemas; no tool that can commit code is available during a valuation.
 7. **Kill switches**: env var `VALUATIONS_ENABLED=false` and `AGENT_CONSOLE_ENABLED=false`.
 

@@ -18,11 +18,8 @@ Research date: 2026-12-14. Every file lists its sources.
 | 5 | [05-pwa.md](05-pwa.md) | What makes it installable on iPhone and Android; when you'd need a native wrapper |
 | 6 | [06-agent-console-and-security.md](06-agent-console-and-security.md) | The in-app Agents page, login, super admin, tokens, path allow-list, rate limits |
 | 7 | [07-testing-and-accessibility.md](07-testing-and-accessibility.md) | How the team proves it works |
+| 8 | [08-currency.md](08-currency.md) | Converting EUR/GBP/CHF asking prices to USD |
+| — | [decisions.md](decisions.md) | Every decision the owner has made |
 
-## Open decisions for you
-
-1. **PlaneFox permission.** PlaneFox has the best free data source (a public API over ~3,800 listings from ~197 dealer sites), but its terms forbid automated use *without authorisation*. Do we (a) create a PlaneFox account and API token and email them for written OK, or (b) leave PlaneFox out?
-2. **"Price on request" jets.** Only about 1 in 4 jet listings show a price. Are you OK with the app saying "not enough priced comparables" for rare jet types, rather than guessing?
-3. **Currency.** Show results in USD only, or USD plus EUR?
-4. **Who can use the pricer?** Anyone who signs up, or only you (super admin)? Each valuation costs real money in Claude API usage (roughly $0.10–$0.60; see `03-claude-api.md`).
-5. **App name.** "AeroPrice" is a working title.
+## Decisions
+All owner decisions are recorded in [decisions.md](decisions.md) (PlaneFox authorised, USD only, anyone can run a valuation, "not enough comparables" instead of guessing).
