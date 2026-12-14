@@ -1,6 +1,6 @@
 import type { Config, Context } from "@netlify/functions";
 import { z } from "zod";
-import { admin, flag, handle, HttpError, isUuid, json, readJson, requireUser, startJob } from "../../src/lib/server.ts";
+import { admin, flag, handle, HttpError, json, readJson, requireUser, startJob } from "../../src/lib/server.ts";
 import { AGENTS, getAgent } from "../../src/lib/agentchat.ts";
 import { commitFiles, readRepoFile } from "../../src/lib/github.ts";
 import { isAllowedPath } from "../../src/lib/paths.ts";
@@ -39,7 +39,6 @@ export default handle(async (req: Request, context: Context) => {
     return json({ id: row.id }, 202);
   }
   if (id) {
-    if (!isUuid(id)) throw new HttpError(404, "Not found.");
     const { data: job } = await db.from("agent_jobs").select("*").eq("id", id).eq("user_id", user.id).maybeSingle();
     if (!job) throw new HttpError(404, "Not found.");
     if (req.method === "GET" && !action) return json({ id: job.id, agent: job.agent, status: job.status, result: job.result, error: job.error, commit_sha: job.commit_sha });

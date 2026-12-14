@@ -11,10 +11,9 @@ user-invocable: false
 |---|---|---|
 | globalair.com | robots.txt explicitly allows Claude-User and Claude-SearchBot (`ai-input=yes`) | 2027-06 |
 | avbuyer.com | robots.txt allows generic agents; terms have no scraping clause | 2027-06 |
-| helitrader.com | robots.txt blocks nothing; **terms to re-read before launch** | before launch |
 
 ## Manual paste only (never fetched automatically)
-controller.com (terms §5 forbid scraping), trade-a-plane.com and aerotrader.com (robots.txt disallows listing pages), planefox.com (owner decision D-09).
+helitrader.com (decision D-10: terms forbid commercial use/caching without written permission), controller.com (terms §5 forbid scraping), trade-a-plane.com and aerotrader.com (robots.txt disallows listing pages), planefox.com (owner decision D-09).
 
 ## Rules
 - Use `allowed_domains` on Claude's web tools with exactly the allowed list. Never use both `allowed_domains` and `blocked_domains` (API 400 error).

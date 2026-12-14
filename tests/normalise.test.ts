@@ -4,8 +4,8 @@ import { _clearFxCache, usdRate } from "../src/lib/fx.ts";
 
 const fakeFetch = (rate: number) => (async () => new Response(JSON.stringify({ amount: 1, base: "EUR", date: "2026-12-14", rates: { USD: rate } }))) as unknown as typeof fetch;
 const raw = (o: Record<string, unknown> = {}) => ({
-  url: "https://www.helitrader.com/listings/x", category: "helicopter-turbine", make: "Airbus", model: "H125", variant: "H125", year: 2015,
-  airframe_hours: 2000, engines: [], damage_history: "unknown", price: { amount: 2_000_000, currency: "EUR", on_request: false }, evidence: "2015 H125, 2,000 h, EUR 2,000,000", source: "helitrader.com", ...o,
+  url: "https://www.avbuyer.com/listings/x", category: "helicopter-turbine", make: "Airbus", model: "H125", variant: "H125", year: 2015,
+  airframe_hours: 2000, engines: [], damage_history: "unknown", price: { amount: 2_000_000, currency: "EUR", on_request: false }, evidence: "2015 H125, 2,000 h, EUR 2,000,000", source: "avbuyer.com", ...o,
 });
 
 beforeEach(() => _clearFxCache());
@@ -67,17 +67,22 @@ const usd = (n: number) => ({ amount: n, currency: "USD", on_request: false });
 describe("hardening", () => {
   it("derives source from the URL, ignoring a label supplied by the model", async () => {
     const { comps } = await toComparables([raw({ source: "user", price: usd(1) })]);
-    expect(comps[0].source).toBe("helitrader.com");
+    expect(comps[0].source).toBe("avbuyer.com");
   });
   it("rejects non-http(s) URLs, also for user-pasted listings", async () => {
     const { comps, rejected } = await toComparables([raw({ url: "javascript:alert(1)", price: usd(1) })], { userPasted: true });
     expect(comps).toHaveLength(0);
     expect(rejected[0].reason).toMatch(/http/);
   });
-  it("allows HeliTrader for helicopters only", async () => {
-    const { comps, rejected } = await toComparables([raw({ category: "jet", make: "Cessna", model: "Citation", variant: "CJ3", price: usd(1) })]);
-    expect(comps).toHaveLength(0);
-    expect(rejected[0].reason).toMatch(/only allowed for helicopters/);
+  it("rejects an automated HeliTrader listing (D-10) but accepts a user-pasted one", async () => {
+    const hl = raw({ url: "https://helitrader.com/listings/h125", price: usd(1) });
+    const auto = await toComparables([hl]);
+    expect(auto.comps).toHaveLength(0);
+    expect(auto.rejected[0].reason).toMatch(/not on the allowed list/);
+    const manual = await toComparables([hl], { userPasted: true });
+    expect(manual.comps).toHaveLength(1);
+    expect(manual.comps[0].source).toBe("user");
+    expect(isManualOnly("helitrader.com")).toBe(true);
   });
   it("rejects a guessed variant and an unparseable seen_at", async () => {
     const a = await toComparables([raw({ variant: "unknown", price: usd(1) }), raw({ seen_at: "yesterday", price: usd(1) })]);

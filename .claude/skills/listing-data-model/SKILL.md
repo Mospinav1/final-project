@@ -10,7 +10,7 @@ Every comparable, whatever its source (Claude web search on an allowed site, or 
 
 ```json
 {
-  "source": "globalair.com | avbuyer.com | helitrader.com | user",
+  "source": "globalair.com | avbuyer.com | user",
   "url": "https://...",
   "seen_at": "2026-12-14T15:00:00Z",
   "category": "jet | turboprop | piston-single | piston-twin | helicopter-turbine | helicopter-piston",

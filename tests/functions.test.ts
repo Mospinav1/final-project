@@ -149,8 +149,8 @@ describe("agents function", () => {
     expect(r.status).toBe(429);
   });
   it("409 when approving a proposal that is not ready", async () => {
-    state.single = { profiles: { role: "super_admin" }, agent_jobs: { id: "j1", status: "running" } };
-    const r = await agents(req("POST", "/api/agents/jobs/j1/approve", { token: "admin" }), { params: { id: "j1", action: "approve" } });
+    state.single = { profiles: { role: "super_admin" }, agent_jobs: { id: "22222222-2222-4222-8222-222222222222", status: "running" } };
+    const r = await agents(req("POST", "/api/agents/jobs/22222222-2222-4222-8222-222222222222/approve", { token: "admin" }), { params: { id: "22222222-2222-4222-8222-222222222222", action: "approve" } });
     expect(r.status).toBe(409);
   });
 });

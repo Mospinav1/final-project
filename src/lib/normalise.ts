@@ -5,8 +5,8 @@ import sources from "../../config/sources.json" with { type: "json" };
 
 export const ALLOWED_DOMAINS: string[] = sources.allowed.map((s) => s.domain);
 const MANUAL_ONLY: string[] = sources.manual_only.map((s) => s.domain);
-/** Domains limited to some categories in config/sources.json (e.g. HeliTrader = helicopters only). */
-const HELI_ONLY: string[] = sources.allowed.filter((s) => s.categories === "helicopters").map((s) => s.domain);
+/** Domains limited to some categories in config/sources.json (currently none; kept generic). */
+const CATEGORY_LIMITED: { domain: string; categories: string }[] = (sources.allowed as { domain: string; categories?: string }[]).filter((s) => s.categories && s.categories !== "all").map((s) => ({ domain: s.domain, categories: s.categories! }));
 
 export function domainOf(url: string | null): string | null {
   if (!url) return null;
@@ -51,7 +51,8 @@ export async function toComparables(raw: unknown[], opts: { userPasted?: boolean
     const d = domainOf(c.url);
     if (!opts.userPasted) {
       if (!isAllowedDomain(d)) { rejected.push({ item, reason: `Source ${d ?? "unknown"} is not on the allowed list` }); continue; }
-      if (HELI_ONLY.some((h) => matches(d!, h)) && !c.category.startsWith("helicopter")) { rejected.push({ item, reason: `${d} is only allowed for helicopters` }); continue; }
+      const lim = CATEGORY_LIMITED.find((l) => matches(d!, l.domain));
+      if (lim && lim.categories === "helicopters" && !c.category.startsWith("helicopter")) { rejected.push({ item, reason: `${d} is only allowed for helicopters` }); continue; }
     }
     if (!c.price.on_request && c.price.amount != null && c.price.currency) {
       if (c.price.currency.toUpperCase() === "USD") {

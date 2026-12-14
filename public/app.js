@@ -394,7 +394,7 @@ function howItWorksHtml() {
   return `<div class="card">
     <h2 style="margin-top:0">What AeroPrice does</h2>
     <ol>
-      <li><strong>Finds comparables.</strong> Claude searches listing sites that allow it (GlobalAir, AvBuyer, HeliTrader) for the same make, model and exact variant, within a few years of yours. You can add listings from other sites yourself.</li>
+      <li><strong>Finds comparables.</strong> Claude searches listing sites that allow it (GlobalAir, AvBuyer) for the same make, model and exact variant, within a few years of yours. You can add listings from other sites yourself.</li>
       <li><strong>Converts to US dollars</strong> using European Central Bank rates when a listing is in another currency.</li>
       <li><strong>Adjusts each comparable</strong> to your aircraft: year, airframe hours, engine time against overhaul, engine programs and damage history.</li>
       <li><strong>Weights</strong> the closest matches most and gives a low, mid and high price with a confidence level.</li>
@@ -442,7 +442,7 @@ async function agentChat(agentId) {
     state.messages.push({ role: "user", content: text }); $("#cm").value = ""; draw(); $("#proposal").innerHTML = "";
     const btn = $("#cf button"); btn.disabled = true; btn.textContent = `${a.persona} is thinking…`;
     try {
-      const { id } = await api("/api/agents/chat", { method: "POST", body: JSON.stringify({ agent: agentId, messages: state.messages }) });
+      const { id } = await api("/api/agents/chat", { method: "POST", body: JSON.stringify({ agent: agentId, messages: state.messages.slice(-29).filter((m, i, arr) => !(i === 0 && m.role === "assistant") || arr.length === 1) }) });
       let job;
       for (let i = 0; i < 150; i++) {
         await new Promise((r) => setTimeout(r, 3000));
@@ -450,6 +450,7 @@ async function agentChat(agentId) {
         job = await api(`/api/agents/jobs/${id}`);
         if (job.status !== "queued" && job.status !== "running") break;
       }
+      if (!job || job.status === "queued" || job.status === "running") throw new Error("The agent is taking too long. Try again in a minute.");
       if (job.status === "failed") throw new Error(job.error);
       state.messages.push({ role: "assistant", content: job.result?.reply ?? "(no reply)" });
       state.job = job; draw();
@@ -472,7 +473,10 @@ function drawProposal(job, a) {
     try { const r = await api(`/api/agents/jobs/${job.id}/approve`, { method: "POST", body: "{}" }); done(`<p><strong>Committed</strong> as <code>${esc(r.commit_sha.slice(0, 7))}</code>. Netlify is redeploying the app.</p>`); }
     catch (e) { $("#perr").textContent = e.message; $("#approve").disabled = false; }
   };
-  $("#reject").onclick = async () => { try { await api(`/api/agents/jobs/${job.id}/reject`, { method: "POST", body: "{}" }); } catch {} done(`<p>Rejected. Nothing was changed.</p>`); };
+  $("#reject").onclick = async () => {
+    try { await api(`/api/agents/jobs/${job.id}/reject`, { method: "POST", body: "{}" }); done(`<p>Rejected. Nothing was changed.</p>`); }
+    catch (e) { $("#perr").textContent = e.message; }
+  };
 }
 
 /** Small line diff (LCS) for the approval screen. */

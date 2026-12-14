@@ -34,7 +34,7 @@ describe("runValuation", () => {
       listing({}),
       listing({ url: "https://www.avbuyer.com/aircraft/2", registration: "N2", price: { amount: 5_100_000, currency: "USD", on_request: false }, airframe_hours: 3100 }),
       listing({ url: "https://www.controller.com/listing/3", registration: "N3" }),
-      listing({ url: "https://helitrader.com/x", registration: "N4", price: { amount: null, currency: null, on_request: true }, airframe_hours: 2500 }),
+      listing({ url: "https://www.avbuyer.com/x", registration: "N4", price: { amount: null, currency: null, on_request: true }, airframe_hours: 2500 }),
     ]);
     const steps: string[] = [];
     const out = await runValuation(client, { subject, manual_comps: [listing({ url: "https://www.controller.com/listing/9", registration: "N9", airframe_hours: 2900, price: { amount: 4_900_000, currency: "USD", on_request: false } })] },
@@ -47,8 +47,8 @@ describe("runValuation", () => {
     expect(steps.length).toBe(3);
     // web tools are restricted to the allowed domains
     const tools = client.calls[0].tools;
-    expect(tools.find((t: any) => t.name === "web_search").allowed_domains).toEqual(["globalair.com", "avbuyer.com", "helitrader.com"]);
-    expect(tools.find((t: any) => t.name === "web_fetch").allowed_domains).toEqual(["globalair.com", "avbuyer.com", "helitrader.com"]);
+    expect(tools.find((t: any) => t.name === "web_search").allowed_domains).toEqual(["globalair.com", "avbuyer.com"]);
+    expect(tools.find((t: any) => t.name === "web_fetch").allowed_domains).toEqual(["globalair.com", "avbuyer.com"]);
   });
 
   it("says not enough comparables when only price-on-request listings are found", async () => {
