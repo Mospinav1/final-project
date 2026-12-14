@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AeroPrice</title>
+  <meta name="description" content="Estimate an aircraft's market price from current asking prices of comparable aircraft.">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AeroPrice">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar glass">
+    <a href="#/" class="brand" aria-label="AeroPrice home"><img src="/icons/icon.svg" alt="" width="28" height="28"> AeroPrice</a>
+    <button id="account" class="btn-plain" type="button" hidden>Sign out</button>
+  </header>
+  <main id="main" tabindex="-1">
+    <p class="loading" role="status">Loading…</p>
+  </main>
+  <nav class="tabbar glass" aria-label="Main">
+    <a href="#/" data-tab="value"><span aria-hidden="true">✈︎</span>Value</a>
+    <a href="#/history" data-tab="history"><span aria-hidden="true">🕘</span>History</a>
+    <a href="#/how" data-tab="how"><span aria-hidden="true">ⓘ</span>How it works</a>
+    <a href="#/agents" data-tab="agents" hidden><span aria-hidden="true">✦</span>Agents</a>
+  </nav>
+  <noscript>AeroPrice needs JavaScript.</noscript>
+</body>
+</html>

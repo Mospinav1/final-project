@@ -9,7 +9,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test --trace off",
-    "dev": "netlify dev"
+    "dev": "netlify dev",
+    "pretest": "node scripts/build-agents.mjs",
+    "pretypecheck": "node scripts/build-agents.mjs"
   },
   "engines": {
     "node": ">=20"
