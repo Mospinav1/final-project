@@ -8,7 +8,6 @@ Phone / browser (PWA: static HTML/CSS/JS, service worker)
    ├─ POST /api/valuations         (start)  ─► Netlify Function: checks token, rate limit,
    │                                            saves job, returns { jobId }
    │                                            └► Netlify BACKGROUND Function (up to 15 min)
-   │                                                 ├─ PlaneFox API (if authorised)
    │                                                 ├─ Claude API: web search + fetch + vision
    │                                                 ├─ our pricing code (adjust, weight, range)
    │                                                 └─ writes result → Supabase (valuations table)

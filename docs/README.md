@@ -22,4 +22,4 @@ Research date: 2026-12-14. Every file lists its sources.
 | — | [decisions.md](decisions.md) | Every decision the owner has made |
 
 ## Decisions
-All owner decisions are recorded in [decisions.md](decisions.md) (PlaneFox authorised, USD only, anyone can run a valuation, "not enough comparables" instead of guessing).
+All owner decisions are recorded in [decisions.md](decisions.md) (no PlaneFox, USD only, anyone can run a valuation, "not enough comparables" instead of guessing).

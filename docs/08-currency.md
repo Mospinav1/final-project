@@ -2,7 +2,7 @@
 
 Decision D-05: results are in **USD only**.
 
-1. If PlaneFox already gives `price_usd`, use it (and keep `price_amount` + `price_currency` as evidence).
+1. If a listing already states a USD price, use it. Always keep the original amount and currency as evidence.
 2. Otherwise convert with **Frankfurter** (free, no key, European Central Bank reference rates, updated each working day):
    `GET https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD`
    → `{"amount":1.0,"base":"EUR","date":"2026-12-14","rates":{"USD":1.0754}}` (live call, 2026-12-14).

@@ -2,7 +2,7 @@
 
 ## Tests
 - **Pricing engine unit tests** (Vitest): known inputs → known low/mid/high. Include edge cases: zero comparables, one comparable, all "price on request", engine past TBO, helicopter near overhaul, mixed currencies.
-- **Source adapters** with recorded responses (PlaneFox JSON saved from 2026-12-14) so tests don't call live sites.
+- **Source adapters** with recorded responses (saved Claude web-search results and listing pages) so tests don't call live sites.
 - **Claude calls mocked** in CI; one small, opt-in live "smoke test" with a spend cap.
 - **End-to-end** (Playwright): fill the form on a phone-sized screen, upload a photo, see a result; sign-in; super-admin gate; Approve flow against a mocked GitHub API.
 - **Security tests**: a normal user gets 403 on every admin function; a missing token gets 401; path allow-list rejects `netlify.toml`.

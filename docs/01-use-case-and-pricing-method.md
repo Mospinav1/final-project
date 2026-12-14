@@ -28,9 +28,9 @@ Aircraft appraisers mostly use the **sales comparison approach**: find several t
 
 The usual adjustment factors, roughly in order of impact:
 
-1. **Model/variant and year**: the base. Values typically fall a few percent per year of age (PlaneFox's own fit across its listings: ~3.8%/year for an R44, ~8%/year for the CitationJet family).
-2. **Airframe total time (AFTT)**: usually the first adjustment against a comparable. PlaneFox measures about **−1.6% per 1,000 hours** across 176 model families (fleet-wide average; varies by type).
-3. **Engine time vs. TBO** (time between overhauls): an engine near overhaul is worth much less. The standard way is an **engine reserve**: overhaul cost ÷ TBO × hours used. Example from PlaneFox for a twin jet: 2 engines, TBO 4,000 h, overhaul €560k for the pair, 3,000 h used → about **−€140k** vs. a "half-time" comparable.
+1. **Model/variant and year**: the base. Values typically fall a few percent per year of age (research observation from a public listings aggregator, PlaneFox, which we do **not** use (D-09): fit across its listings: ~3.8%/year for an R44, ~8%/year for the CitationJet family).
+2. **Airframe total time (AFTT)**: usually the first adjustment against a comparable. A fit across ~7,000 public listings (PlaneFox research data, not used in the app) gives about **−1.6% per 1,000 hours** across 176 model families (fleet-wide average; varies by type).
+3. **Engine time vs. TBO** (time between overhauls): an engine near overhaul is worth much less. The standard way is an **engine reserve**: overhaul cost ÷ TBO × hours used. Worked example for a twin jet: 2 engines, TBO 4,000 h, overhaul €560k for the pair, 3,000 h used → about **−€140k** vs. a "half-time" comparable.
 4. **Engine maintenance program** (JSSI, MSP, ESP, TAP, CorporateCare): for jets this can move the value meaningfully, because it removes a large future cost. An enrolled engine is roughly a "fresh" engine for pricing.
 5. **Damage history**: a known damage history lowers value even after a proper repair. **Not yet sourced:** we start from an assumed 10–20 % discount, keep it as a tunable setting, and show it to the user. The pricing agent must find a published source before launch.
 6. **Avionics and mods**: modern panels, ADS-B, WAAS, winglets, etc.
@@ -48,5 +48,5 @@ Asking prices sit above what aircraft actually sell for. We say so on screen; we
 - Flying Finance, *Aircraft appraisal and LTV*: sales comparison approach, weighting, maintenance programs as an adjustment factor. https://flyingfinance.com/aircraft-appraisal-ltv-guide/
 - Western Aviation, *Aircraft valuation factors every attorney should know*: AFTT is usually the first adjustment; engine programs. https://www.westernaviation.com/whitepapers/aircraft-valuation-factors-attorneys-should-know/
 - JetSupport, *How does an aircraft appraisal work?* https://jetsupport.com/how-does-an-aircraft-appraisal-work/
-- PlaneFox price-estimate API responses (live, 2026-12-14): year fit, `pct_per_1000h: -1.6` over 176 families, engine reserve example. https://planefox.com/openapi.json
+- Research only (not a data source, D-09): PlaneFox price-estimate API responses (live, 2026-12-14): year fit, `pct_per_1000h: -1.6` over 176 families, engine reserve example. https://planefox.com/openapi.json
 - Robinson Helicopter overhaul policy: verify against the current R44 maintenance manual before relying on exact numbers.

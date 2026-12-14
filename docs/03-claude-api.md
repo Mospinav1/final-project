@@ -8,7 +8,6 @@ The browser never talks to Claude directly. A Netlify Function calls the **Messa
 | **Web search** (server tool) | `web_search_20250305` (basic) or `web_search_20260318` (dynamic filtering: Claude filters results with code before they enter context, saving tokens) | Find current listings for the model on permitted sites | `max_uses` (cap searches per request), `allowed_domains` **or** `blocked_domains` (not both; both → 400 error), `user_location` |
 | **Web fetch** (server tool) | `web_fetch_20250910` (basic) or `web_fetch_20260318` (dynamic filtering) | Read a specific listing page found by search, or a URL the user pasted | `allowed_domains`, `max_uses`, `max_content_tokens`, `citations: {enabled: true}` |
 | **Vision** | — | Read the user's photos for visible condition | Images as base64 or URL |
-| **Custom tool** `planefox_search` / `planefox_estimate` | — | Our own function calls PlaneFox's API and returns JSON to Claude | Normal client tool-use loop |
 
 Facts from the docs:
 - Web search costs **$10 per 1,000 searches** plus normal token costs; search results count as input tokens. Web fetch has **no extra charge** beyond tokens.
@@ -19,11 +18,10 @@ Facts from the docs:
 
 ## The valuation call, step by step
 1. **Normalise** the input (variant, category, hours) in our code.
-2. Call **PlaneFox** (if authorised) for listings and the estimate; filter to the exact **variant**.
-3. Ask Claude (with web search + fetch, `allowed_domains` = permitted sites) to find **more priced comparables**, especially US ones, returning each one with its URL.
-4. Ask Claude to look at the **photos and description** and list condition signals ("paint faded on upper wing", "G1000 panel visible", "corrosion visible on landing gear?"), each with a confidence level. Photos can only lower or raise confidence; they never override logbook facts.
-5. **Our code (not Claude) does the arithmetic**: per-comparable adjustments, weights, low/mid/high. That makes it repeatable and testable. Claude writes the plain-English explanation.
-6. Return JSON (structured output / a strict tool schema) so the front end never parses prose.
+2. Ask Claude (with web search + fetch, `allowed_domains` = permitted sites) to find **priced comparables** for the exact **variant**, returning each with its URL, year, hours, engine times, price and currency. Add any comparables the user pasted.
+3. Ask Claude to look at the **photos and description** and list condition signals ("paint faded on upper wing", "G1000 panel visible", "corrosion visible on landing gear?"), each with a confidence level. Photos can only lower or raise confidence; they never override logbook facts.
+4. **Our code (not Claude) does the arithmetic**: per-comparable adjustments, weights, low/mid/high. That makes it repeatable and testable. Claude writes the plain-English explanation.
+5. Return JSON (structured output / a strict tool schema) so the front end never parses prose.
 
 ## Which model
 - Runtime valuation: **Sonnet** (`claude-sonnet-5-5`) is a good balance; **Haiku** (`claude-haiku-5-5`) for cheap steps like normalising input. Check the current model list before building: https://platform.claude.com/docs/en/about-claude/models/overview
