@@ -18,7 +18,7 @@ export interface ChatResult { reply: string; proposal: Proposal | null; usage: {
 const TOOLS: any[] = [
   { name: "read_file", description: "Read a text file from the AeroPrice repository (deploy branch).", input_schema: { type: "object", properties: { path: { type: "string" } }, required: ["path"], additionalProperties: false } },
   { name: "list_files", description: "List a directory in the repository, e.g. 'public/' or 'knowledge/qa-engineer/'.", input_schema: { type: "object", properties: { path: { type: "string" } }, required: ["path"], additionalProperties: false } },
-  { name: "propose_changes", description: "Propose file changes for the owner to review. Give the FULL new content of each file. Nothing is committed until the owner presses Approve. Allowed paths: public/**, src/** (not src/lib/server.ts, paths.ts, github.ts), config/pricing-settings.json, knowledge/**, docs/**.",
+  { name: "propose_changes", description: "Propose file changes for the owner to review. Give the FULL new content of each file. Nothing is committed until the owner presses Approve. Allowed paths: public/** (not _headers or _redirects), src/** except the security- and data-source-critical files in src/lib (server, paths, github, agentchat, claude, normalise), config/pricing-settings.json, knowledge/**, docs/**. Disallowed paths are rejected.",
     input_schema: { type: "object", properties: {
       summary: { type: "string", description: "One or two sentences: what changes and why." },
       files: { type: "array", maxItems: 10, items: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path", "content"], additionalProperties: false } },

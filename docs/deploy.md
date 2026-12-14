@@ -30,6 +30,7 @@ Set in Netlify > Site configuration > Environment variables. Mark secrets as "Co
 | `AGENT_CONSOLE_ENABLED` | no | Kill switch for the Agent Console. `false` switches it off. | on |
 | `DAILY_LIMIT_PER_USER` | no | Valuations per user per rolling 24 h. | `5` |
 | `DAILY_LIMIT_GLOBAL` | no | Valuations for everyone per rolling 24 h. | `100` |
+| `JOB_SIGNING_SECRET` | **yes** (optional) | A random string of 32+ characters used to sign the internal calls that start background jobs. Generate one with a password manager. | falls back to `SUPABASE_SECRET_KEY` |
 
 Changing a variable needs a new deploy to take effect (Deploys > Trigger deploy > Deploy site). The kill switches are read at request time, but a variable change still requires a redeploy.
 

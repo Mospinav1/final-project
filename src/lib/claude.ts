@@ -83,8 +83,11 @@ export async function findComparables(client: Anthropic, subject: Subject, opts:
 category: ${subject.category}; make: ${subject.make}; model: ${subject.model}; variant: ${subject.variant}; year: ${subject.year} (±3 years is ideal, ±5 acceptable).
 Aim for as many PRICED listings as you can (up to 12). Allowed sites: ${ALLOWED_DOMAINS.join(", ")}.`;
   const messages: any[] = [{ role: "user", content: ask }];
+  let forceReport = false;
   for (let turn = 0; turn < 6; turn++) {
-    const res: any = await client.messages.create({ model: modelId(models.valuation), max_tokens: 8000, system: SYSTEM_FIND, tools, messages }, { timeout: CALL_TIMEOUT_MS });
+    // Once we have asked for the report, force that tool so a new turn cannot start fresh searches (max_uses is per turn).
+    const toolChoice: any = forceReport ? { tool_choice: { type: "tool", name: "report_listings" } } : {};
+    const res: any = await client.messages.create({ model: modelId(models.valuation), max_tokens: 8000, system: SYSTEM_FIND, tools, messages, ...toolChoice }, { timeout: CALL_TIMEOUT_MS });
     addUsage(usage, res);
     for (const code of toolErrorCodes(res.content ?? [])) usage.tool_errors = [...(usage.tool_errors ?? []), code];
     // A report cut off by max_tokens may be incomplete: do not trust it.
@@ -94,6 +97,7 @@ Aim for as many PRICED listings as you can (up to 12). Allowed sites: ${ALLOWED_
     // Model ended without reporting: ask once more for the report only.
     messages.push({ role: "assistant", content: res.content });
     messages.push({ role: "user", content: "Now call report_listings with what you found (an empty list is fine)." });
+    forceReport = true;
   }
   return { listings: [], notes: "No report after several turns.", usage };
 }

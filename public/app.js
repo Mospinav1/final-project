@@ -365,12 +365,12 @@ async function result(id, polling = false, failures = 0) {
 }
 
 function srcLink(c) {
-  return c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.source)}</a>` : esc(c.source === "user" ? "Entered by you" : c.source);
+  return c.url && /^https?:\/\//i.test(c.url) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.source)}</a>` : esc(c.source === "user" ? "Entered by you" : c.source);
 }
 
 function compHtml(u) {
   const c = u.comp;
-  const fx = c.fx && c.fx.source !== "listing" ? ` (${esc(c.price.currency)} ${Math.round(c.price.amount).toLocaleString("en-US")} at ${c.fx.rate} on ${esc(c.fx.date)})` : "";
+  const fx = c.fx && c.fx.source !== "listing" ? ` (${esc(c.price.currency)} ${Math.round(c.price.amount).toLocaleString("en-US")} at ${esc(c.fx.rate)} on ${esc(c.fx.date)})` : "";
   return `<div class="comp">
     <div class="top"><span>${esc(c.year)} ${esc(c.make)} ${esc(c.model)} ${esc(c.variant)}</span><span class="num">${usd(u.adjusted_usd)}</span></div>
     <p class="small muted">Asking ${usd(u.base_usd)}${fx} · ${c.airframe_hours != null ? Math.round(c.airframe_hours).toLocaleString("en-US") + " h" : "hours not listed"} · weight ${Math.round(u.weight * 100)}% · ${srcLink(c)}</p>
