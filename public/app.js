@@ -103,16 +103,24 @@ function signIn(message = "") {
       </form>
     </div>`, "Sign in");
   const msg = $("#msg");
-  $("#google").onclick = () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/" } });
+  $("#google").onclick = async () => {
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/" } });
+    if (error) msg.textContent = "Google sign-in didn't start. Try again, or use your email.";
+  };
   const creds = () => ({ email: $("#email").value.trim(), password: $("#password").value });
   $("#f").onsubmit = async (e) => {
     e.preventDefault();
-    const { error } = await sb.auth.signInWithPassword(creds());
+    const c = creds();
+    if (!c.email || !c.password) { msg.textContent = "Enter your email and password."; (c.email ? $("#password") : $("#email")).focus(); return; }
+    const b = e.submitter ?? $("#f button[type=submit]"); b.disabled = true; msg.textContent = "Signing in…";
+    const { error } = await sb.auth.signInWithPassword(c);
     msg.textContent = error ? "That email and password don't match. Try again or create an account." : "";
+    b.disabled = false;
   };
   $("#signup").onclick = async () => {
     const c = creds();
     if (!c.email || c.password.length < 8) { msg.textContent = "Enter your email and a password of at least 8 characters."; return; }
+    msg.textContent = "Creating your account…";
     const { data, error } = await sb.auth.signUp({ ...c, options: { emailRedirectTo: location.origin + "/" } });
     msg.textContent = error ? error.message : data.session ? "" : "Check your email to confirm your account, then sign in.";
   };
@@ -122,11 +130,11 @@ function signIn(message = "") {
 function engineFields(i) {
   return `<fieldset><legend>Engine ${i + 1}</legend>
     <div class="row">
-      <div><label for="e${i}tsn">Hours since new</label><input id="e${i}tsn" inputmode="numeric" type="number" min="0"></div>
-      <div><label for="e${i}smoh">Hours since overhaul <span class="hint">(SMOH)</span></label><input id="e${i}smoh" inputmode="numeric" type="number" min="0"></div>
+      <div><label for="e${i}tsn">Hours since new <span class="hint">(total engine time)</span></label><input id="e${i}tsn" inputmode="numeric" type="number" min="0"></div>
+      <div><label for="e${i}smoh">Hours since overhaul <span class="hint">(SMOH: time since the engine was last rebuilt)</span></label><input id="e${i}smoh" inputmode="numeric" type="number" min="0"></div>
     </div>
-    <label for="e${i}prog">Engine program</label>
-    <select id="e${i}prog">${PROGRAMS.map((p) => `<option value="${p}">${p === "unknown" ? "Not sure" : p === "none" ? "Not enrolled" : p}</option>`).join("")}</select>
+    <label for="e${i}prog">Engine program <span class="hint">(a prepaid maintenance plan, such as JSSI or MSP)</span></label>
+    <select id="e${i}prog">${PROGRAMS.map((p) => `<option value="${p}">${p === "unknown" ? "Not sure" : p === "none" ? "Not enrolled in a program" : p}</option>`).join("")}</select>
   </fieldset>`;
 }
 
@@ -134,8 +142,8 @@ function valueForm() {
   const y = new Date().getFullYear();
   show(`
     <h1>New valuation</h1>
-    <p class="muted">The more you fill in, the better the comparison. Fields marked * are required.</p>
-    ${cfg.valuationsEnabled ? "" : `<p class="notice">Valuations are paused right now. You can still look at past results.</p>`}
+    <p class="muted">The more you fill in, the better the comparison. Fields marked * are required; everything else is optional.</p>
+    ${cfg.valuationsEnabled ? "" : `<p class="notice" role="status">New valuations are paused right now. You can still open your past results in History.</p>`}
     <form id="vf" class="card glass" novalidate>
       <label for="category">Type of aircraft *</label>
       <select id="category" required>${CATEGORIES.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
@@ -144,38 +152,49 @@ function valueForm() {
         <div><label for="model">Model *</label><input id="model" required placeholder="Citation" autocomplete="off"></div>
       </div>
       <div class="row">
-        <div><label for="variant">Exact variant *</label><input id="variant" required placeholder="CJ3+" autocomplete="off"></div>
+        <div><label for="variant">Exact variant * <span class="hint">(CJ1, CJ3 and CJ3+ are different)</span></label><input id="variant" required placeholder="CJ3+" autocomplete="off"></div>
         <div><label for="year">Year *</label><input id="year" type="number" inputmode="numeric" min="1930" max="${y + 2}" required placeholder="2016"></div>
       </div>
       <div class="row">
-        <div><label for="hours">Airframe total time (hours) *</label><input id="hours" type="number" inputmode="numeric" min="0" required placeholder="2,400"></div>
-        <div><label for="reg">Registration <span class="hint">(optional)</span></label><input id="reg" placeholder="N123AB" autocomplete="off" maxlength="12"></div>
+        <div><label for="hours">Airframe total time (hours) * <span class="hint">(total hours flown, also called AFTT)</span></label><input id="hours" type="number" inputmode="numeric" min="0" required placeholder="2,400"></div>
+        <div><label for="reg">Registration <span class="hint">(tail number, optional)</span></label><input id="reg" placeholder="N123AB" autocomplete="off" maxlength="12"></div>
       </div>
       <label for="engines">Number of engines</label>
       <select id="engines"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
       <div id="enginebox"></div>
-      <label for="damage">Damage history</label>
+      <label for="damage">Damage history <span class="hint">(reported in logbooks or NTSB records)</span></label>
       <select id="damage"><option value="unknown">Not sure</option><option value="none">No damage history</option><option value="yes">Has damage history</option></select>
       <label for="avionics">Avionics <span class="hint">(comma separated, e.g. Garmin G3000, ADS-B Out)</span></label>
       <input id="avionics" autocomplete="off">
-      <label for="defects">Known defects or squawks</label>
+      <label for="defects">Known defects or squawks <span class="hint">(open issues, optional)</span></label>
       <textarea id="defects" maxlength="2000"></textarea>
       <label for="desc">Description <span class="hint">(upgrades, inspections, history)</span></label>
       <textarea id="desc" maxlength="4000"></textarea>
       <label for="photos">Photos <span class="hint">(up to 10; used to spot visible condition)</span></label>
-      <input id="photos" type="file" accept="image/*" multiple>
+      <input id="photos" type="file" accept="image/*" multiple aria-describedby="photonote">
+      <p id="photonote" class="small muted" role="status"></p>
       <div class="thumbs" id="thumbs"></div>
       <details style="margin-top:14px">
         <summary>Add a comparable you found yourself (optional)</summary>
-        <p class="small muted">Use this for listings on sites AeroPrice doesn't read automatically, such as Controller or Trade-A-Plane. Copy the facts from the listing.</p>
+        <p class="small muted">A comparable is a similar aircraft for sale. Use this for listings on sites AeroPrice doesn't read itself, such as Controller or Trade-A-Plane. Copy the year, hours and asking price from the listing. Three or more priced listings are needed for a price.</p>
         <div id="manual"></div>
         <button class="btn secondary" type="button" id="addcomp">Add a listing</button>
       </details>
-      <p id="err" role="alert" class="small"></p>
+      <p id="err" role="alert" class="small error-text"></p>
       <button class="btn block" type="submit" ${cfg.valuationsEnabled ? "" : "disabled"}>Get market price</button>
       <p class="small muted" style="margin-top:10px">${esc(DISCLAIMER)} You can run ${cfg.dailyLimitPerUser} valuations a day.</p>
     </form>`, "New valuation");
 
+  try {
+    const pre = JSON.parse(sessionStorage.getItem("aeroprice-prefill") || "null"); sessionStorage.removeItem("aeroprice-prefill");
+    if (pre) {
+      const set = (id, v) => { if (v != null && v !== "") $("#" + id).value = v; };
+      set("category", pre.category); set("make", pre.make); set("model", pre.model); set("variant", pre.variant); set("year", pre.year);
+      set("hours", pre.airframe_hours); set("reg", pre.registration); set("damage", pre.damage_history); set("avionics", (pre.avionics ?? []).join(", "));
+      set("defects", pre.defects); set("desc", pre.description);
+      if (pre.engines?.length) $("#engines").value = String(pre.engines.length);
+    }
+  } catch {}
   const engBox = $("#enginebox");
   const drawEngines = () => { engBox.innerHTML = Array.from({ length: Number($("#engines").value) }, (_, i) => engineFields(i)).join(""); };
   $("#engines").onchange = drawEngines; drawEngines();
@@ -183,7 +202,8 @@ function valueForm() {
 
   let files = [];
   $("#photos").onchange = (e) => {
-    files = [...e.target.files].slice(0, 10);
+    const all = [...e.target.files]; files = all.slice(0, 10);
+    $("#photonote").textContent = all.length > 10 ? `Only the first 10 of ${all.length} photos will be used.` : files.length ? `${files.length} photo${files.length > 1 ? "s" : ""} selected.` : "";
     $("#thumbs").innerHTML = files.map((f) => `<img alt="Selected photo ${esc(f.name)}" src="${URL.createObjectURL(f)}">`).join("");
   };
 
@@ -199,7 +219,7 @@ function valueForm() {
         <div><label for="mh${i}">Airframe hours</label><input id="mh${i}" type="number" inputmode="numeric"></div>
       </div>
       <div class="row">
-        <div><label for="mp${i}">Asking price *</label><input id="mp${i}" type="number" inputmode="numeric"></div>
+        <div><label for="mp${i}">Asking price * <span class="hint">(number only)</span></label><input id="mp${i}" type="number" inputmode="numeric"></div>
         <div><label for="mc${i}">Currency</label><select id="mc${i}"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option><option>CAD</option></select></div>
       </div>
       <label for="mv${i}">Variant <span class="hint">(if different from yours)</span></label><input id="mv${i}">`;
@@ -219,7 +239,19 @@ function valueForm() {
       registration: $("#reg").value.trim() || null,
     };
     const missing = [["make", "Make"], ["model", "Model"], ["variant", "Exact variant"], ["year", "Year"], ["hours", "Airframe total time"]].filter(([id]) => !$("#" + id).value.trim()).map(([, l]) => l);
-    if (missing.length) { err.textContent = `Please fill in: ${missing.join(", ")}.`; return; }
+    document.querySelectorAll("#vf [aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+    const missingIds = ["make", "model", "variant", "year", "hours"].filter((id) => !$("#" + id).value.trim());
+    if (missing.length) {
+      missingIds.forEach((id) => $("#" + id).setAttribute("aria-invalid", "true"));
+      err.textContent = `Please fill in: ${missing.join(", ")}.`; $("#" + missingIds[0]).focus(); return;
+    }
+    const yr = Number(subject.year);
+    if (!Number.isInteger(yr) || yr < 1930 || yr > new Date().getFullYear() + 2) {
+      $("#year").setAttribute("aria-invalid", "true"); err.textContent = `Year should be between 1930 and ${new Date().getFullYear() + 2}.`; $("#year").focus(); return;
+    }
+    if (subject.airframe_hours < 0) { $("#hours").setAttribute("aria-invalid", "true"); err.textContent = "Airframe hours can't be negative."; $("#hours").focus(); return; }
+    const halfDone = [...document.querySelectorAll(".mc")].filter((f) => { const i = f.dataset.i; return (num(`#mp${i}`) || num(`#my${i}`)) && !(num(`#mp${i}`) && num(`#my${i}`)); });
+    if (halfDone.length) { err.textContent = "Each listing you added needs a year and an asking price, or remove it by leaving both empty."; $("#" + (num(`#my${halfDone[0].dataset.i}`) ? "mp" : "my") + halfDone[0].dataset.i).focus(); return; }
     const manual_comps = [...document.querySelectorAll(".mc")].map((f) => {
       const i = f.dataset.i;
       const price = num(`#mp${i}`), year = num(`#my${i}`);
@@ -232,7 +264,7 @@ function valueForm() {
     }).filter(Boolean);
 
     const btn = e.submitter ?? $("#vf button[type=submit]");
-    btn.disabled = true; btn.textContent = files.length ? "Uploading photos…" : "Starting…";
+    btn.disabled = true; btn.textContent = files.length ? "Uploading photos…" : "Starting…"; btn.setAttribute("aria-busy", "true");
     try {
       const photo_paths = [];
       for (const f of files) {
@@ -245,12 +277,12 @@ function valueForm() {
       const { id } = await api("/api/valuations", { method: "POST", body: JSON.stringify({ subject, manual_comps, photo_paths }) });
       location.hash = `#/v/${id}`;
     } catch (ex) {
-      err.textContent = ex.message; btn.disabled = false; btn.textContent = "Get market price";
+      err.textContent = ex.message; btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = "Get market price";
     }
   };
 }
 
-/** Resize to max 1568 px and re-encode as JPEG (this also strips EXIF data such as GPS location). */
+/** Resize to max 1568 px (cost choice: official limit is 1,568 px on older models, 2,576 px on Claude 4.7+) and re-encode as JPEG (this also strips EXIF data such as GPS location). */
 async function resizeImage(file, max = 1568) {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
@@ -265,23 +297,29 @@ async function result(id) {
   show(`<p class="loading" role="status">Loading…</p>`, "Valuation");
   let v;
   try { v = await api(`/api/valuations/${encodeURIComponent(id)}`); }
-  catch (e) { return show(`<p class="notice error">${esc(e.message)}</p><a class="btn secondary" href="#/history">Back to history</a>`); }
+  catch (e) { return show(`<h1>Couldn't open this valuation</h1><p class="notice error" role="alert">${esc(e.message)}</p><a class="btn secondary" href="#/history">Back to history</a>`, "Error"); }
   const s = v.input?.subject ?? {};
   const title = `${s.year ?? ""} ${s.make ?? ""} ${s.model ?? ""} ${s.variant ?? ""}`.trim();
   if (v.status === "queued" || v.status === "running") {
     show(`<h1>${esc(title)}</h1>
       <div class="card glass progress" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div>
-      <div><strong>${esc(v.progress || "Working…")}</strong><p class="small muted">This usually takes 1 to 3 minutes. You can leave this page; the result will be in History.</p></div></div>`, "Valuing…");
+      <div><strong>${esc(v.progress || "Working…")}</strong><p class="small muted">This usually takes 1 to 3 minutes. You can leave this page; the result will be in History.</p></div></div>
+      <p><a href="#/history">Go to History</a></p>`, "Valuing…");
     pollTimer = setTimeout(() => { if (location.hash === `#/v/${id}`) result(id); }, 4000);
     return;
   }
-  if (v.status === "failed") return show(`<h1>${esc(title)}</h1><p class="notice error">${esc(v.error || "The valuation failed.")}</p><a class="btn" href="#/">Try again</a>`, "Valuation failed");
+  if (v.status === "failed") { show(`<h1>${esc(title)}</h1><p class="notice error" role="alert">${esc(v.error || "The valuation failed.")} You can try again; your details are kept.</p><a class="btn" id="again" href="#/">Try again</a>`, "Valuation failed"); $("#again").addEventListener("click", () => { try { sessionStorage.setItem("aeroprice-prefill", JSON.stringify(s)); } catch {} }); return; }
 
   const out = v.result ?? {}, r = out.result ?? {};
   const comps = (r.used ?? []).slice().sort((a, b) => b.weight - a.weight);
   const priced = r.status === "priced";
-  const unpriced = (r.excluded ?? []).filter((x) => x.comp?.price?.on_request || /price/i.test(x.reason));
+  const excluded = r.excluded ?? [];
   const cond = out.condition;
+  const ICON = { high: "▲", medium: "◆", low: "▽" };
+  const WHY = { high: "Many close matches.", medium: "A few close matches.", low: "Few matches or large adjustments." };
+  const adjList = (list) => `<ul>${list.map((a) => `<li>${esc(a.label)}: <span class="num">${a.usd >= 0 ? "+" : "−"}${usd(Math.abs(a.usd))}</span> <span class="small muted">${esc(a.reason)}</span></li>`).join("")}</ul>`;
+  const found = (list) => list.map((x) => `<div class="comp"><div class="top"><span>${esc(x.comp.year)} ${esc(x.comp.make)} ${esc(x.comp.variant)}</span><span class="num">${x.comp.price_usd ? usd(x.comp.price_usd) : "Price on request"}</span></div>
+        <p class="small muted">${esc(x.reason)} · ${srcLink(x.comp)}</p></div>`).join("");
   show(`
     <h1>${esc(title)}</h1>
     <p class="muted small">${esc(new Date(v.created_at).toLocaleString())}</p>
@@ -291,23 +329,29 @@ async function result(id) {
         <p class="price">${usd(r.mid_usd)}</p>
         <div class="bar" aria-hidden="true"></div>
         <div class="range"><span>Low ${usd(r.low_usd)}</span><span>High ${usd(r.high_usd)}</span></div>
-        <p style="margin-top:12px"><span class="pill ${esc(r.confidence)}">${esc(r.confidence)} confidence</span> <span class="small muted">${esc(r.confidence_reason)}</span></p>`
-      : `<p class="notice"><strong>Not enough priced comparables.</strong> ${esc(r.confidence_reason || "")} AeroPrice needs at least 3 priced listings of the same variant to give a price.</p>
-         <p class="small">Try adding listings you found yourself (for example from Controller or Trade-A-Plane) with <a href="#/">a new valuation</a>.</p>`}
+        <p class="small muted">Most likely price is the big number. Low to high is the spread among similar aircraft; a wide spread means less certainty.</p>
+        <p style="margin-top:12px"><span class="pill ${esc(r.confidence)}"><span aria-hidden="true">${ICON[r.confidence] ?? ""}</span> ${esc(r.confidence)} confidence</span> <span class="small muted">${esc(r.confidence_reason || WHY[r.confidence] || "")}</span></p>`
+      : `<p class="notice"><strong>Not enough priced comparables.</strong> ${esc(r.confidence_reason || "")} AeroPrice needs at least 3 priced listings of the same variant, so it won't guess a number.</p>
+         <p>What you can do:</p>
+         <ul>
+           <li>Find similar aircraft for sale (same exact variant, within a few years) and add them by hand. Many listings say "price on request", so look for ones with a price.</li>
+           <li>Check the exact variant. A different variant isn't comparable.</li>
+         </ul>
+         <a class="btn" id="again" href="#/">Start again and add listings</a>`}
       <p class="small muted" style="margin-top:12px">${esc(r.disclaimer || DISCLAIMER)}</p>
     </section>
-    ${(r.subject_adjustments ?? []).length ? `<section class="card glass"><h2 style="margin-top:0">From your photos and description</h2>
-      <ul>${r.subject_adjustments.map((a) => `<li>${esc(a.label)}: <span class="num">${a.usd >= 0 ? "+" : "−"}${usd(Math.abs(a.usd))}</span> <span class="small muted">${esc(a.reason)}</span></li>`).join("")}</ul></section>` : ""}
-    ${cond?.notes?.length ? `<section class="card glass"><h2 style="margin-top:0">What we noticed</h2><ul>${cond.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></section>` : ""}
-    <section class="card glass">
+    ${priced ? `<section class="card glass">
       <h2 style="margin-top:0">Comparables used (${comps.length})</h2>
-      ${comps.length ? comps.map((u) => compHtml(u)).join("") : `<p class="muted">None.</p>`}
-    </section>
-    ${unpriced.length || (r.excluded ?? []).length ? `<details class="card glass"><summary>Listings found but not used (${(r.excluded ?? []).length})</summary>
-      ${(r.excluded ?? []).map((x) => `<div class="comp"><div class="top"><span>${esc(x.comp.year)} ${esc(x.comp.make)} ${esc(x.comp.variant)}</span><span class="num">${x.comp.price_usd ? usd(x.comp.price_usd) : "Price on request"}</span></div>
-        <p class="small muted">${esc(x.reason)} · ${srcLink(x.comp)}</p></div>`).join("")}</details>` : ""}
+      <p class="small muted">Each is an aircraft for sale. Its asking price is adjusted to match yours; "weight" is how much it counts.</p>
+      ${comps.map((u) => compHtml(u)).join("")}
+    </section>` : ""}
+    ${(r.subject_adjustments ?? []).length ? `<section class="card glass"><h2 style="margin-top:0">Adjustments for your aircraft</h2>${adjList(r.subject_adjustments)}</section>` : ""}
+    ${cond?.notes?.length ? `<section class="card glass"><h2 style="margin-top:0">What we noticed in your photos</h2><ul>${cond.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></section>` : ""}
+    ${excluded.length ? `<details class="card glass"${priced ? "" : " open"}><summary>${priced ? "Listings found but not used" : "Listings we found"} (${excluded.length})</summary>${found(excluded)}</details>`
+      : priced ? "" : `<p class="small muted">We didn't find any listings for this variant on the sites AeroPrice reads.</p>`}
     <p class="small muted">Prices converted to US dollars with European Central Bank rates where needed. Settings version ${esc(r.settings_version || "")}.</p>
-    <div class="actions"><a class="btn" href="#/">New valuation</a><a class="btn secondary" href="#/history">History</a></div>`, title);
+    <div class="actions"><a class="btn${priced ? "" : " secondary"}" href="#/">New valuation</a><a class="btn secondary" href="#/history">History</a></div>`, title);
+  $("#again")?.addEventListener("click", () => { try { sessionStorage.setItem("aeroprice-prefill", JSON.stringify(s)); } catch {} });
 }
 
 function srcLink(c) {
@@ -330,8 +374,8 @@ async function history() {
   try {
     const { valuations } = await api("/api/valuations");
     show(`<h1>History</h1>${valuations.length ? `<ul class="list card glass">${valuations.map((v) => `<li><a href="#/v/${esc(v.id)}"><span>${esc(v.title)}<br><span class="small muted">${esc(new Date(v.created_at).toLocaleDateString())}</span></span>
-      <span class="num">${v.status === "done" ? (v.mid_usd ? usd(v.mid_usd) : "No price") : v.status === "failed" ? "Failed" : "Working…"}</span></a></li>`).join("")}</ul>`
-      : `<div class="card glass"><p>No valuations yet.</p><a class="btn" href="#/">Value an aircraft</a></div>`}`, "History");
+      <span class="num">${v.status === "done" ? (v.mid_usd ? usd(v.mid_usd) : "No price (too few listings)") : v.status === "failed" ? "Failed" : "Working…"}</span></a></li>`).join("")}</ul>`
+      : `<div class="card glass"><p>No valuations yet. Your results will be saved here.</p><a class="btn" href="#/">Value an aircraft</a></div>`}`, "History");
   } catch (e) { show(`<h1>History</h1><p class="notice error">${esc(e.message)}</p>`, "History"); }
 }
 
