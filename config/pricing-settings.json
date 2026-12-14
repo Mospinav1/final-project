@@ -1,0 +1,33 @@
+{
+  "version": "2026-12-14.1",
+  "min_priced_comps": 3,
+  "year_window": 3,
+  "year_window_wide": 5,
+  "few_comps_spread_pct": 8,
+  "heavy_adjustment_pct": 25,
+  "airframe_pct_per_1000h": {
+    "value": 1.6,
+    "source": "Fit across ~7,000 public asking-price listings in 176 model families (PlaneFox research data, 2026-12-14; research only, see docs/01)."
+  },
+  "damage_history_pct": {
+    "value": 15,
+    "source": "ASSUMPTION: not yet sourced. The valuation analyst must find a published figure before launch (docs/decisions.md)."
+  },
+  "categories": {
+    "jet":               { "year_rate_pct": 6, "engine_tbo_hours": 4000, "engine_overhaul_usd": 300000 },
+    "turboprop":         { "year_rate_pct": 5, "engine_tbo_hours": 3600, "engine_overhaul_usd": 350000 },
+    "piston-single":     { "year_rate_pct": 3, "engine_tbo_hours": 2000, "engine_overhaul_usd": 45000 },
+    "piston-twin":       { "year_rate_pct": 4, "engine_tbo_hours": 2000, "engine_overhaul_usd": 45000 },
+    "helicopter-turbine":{ "year_rate_pct": 5, "engine_tbo_hours": 3500, "engine_overhaul_usd": 350000 },
+    "helicopter-piston": { "year_rate_pct": 4, "engine_tbo_hours": 2200, "engine_overhaul_usd": 250000 }
+  },
+  "categories_source": "ASSUMPTION: starting values. Year rates informed by public listing fits (about 8%/yr CitationJet family, 3.8%/yr R44; research 2026-12-14). TBO and overhaul costs are typical round figures and must be replaced per engine model by the valuation analyst.",
+  "condition_signals_pct": {
+    "paint_poor": -2,
+    "interior_poor": -2,
+    "visible_corrosion_or_damage": -5,
+    "panel_modern_glass": 3,
+    "source": "ASSUMPTION: small, visible-only adjustments from photos; capped in total at +/-8%."
+  },
+  "condition_cap_pct": 8
+}
