@@ -1,13 +1,15 @@
 import type { Config } from "@netlify/functions";
 import Anthropic from "@anthropic-ai/sdk";
-import { admin, env } from "../../src/lib/server.ts";
+import { admin, env, flag, isUuid, JOB_HEADER, verifyJob } from "../../src/lib/server.ts";
 import { runAgentChat } from "../../src/lib/agentchat.ts";
 
 /** Background function ("-background" suffix): runs one Agent Console turn. */
 export default async (req: Request) => {
   let id: string | undefined;
   try { id = (await req.json())?.id; } catch { return; }
-  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) return;
+  if (!isUuid(id)) return;
+  if (!verifyJob("agent", id, req.headers.get(JOB_HEADER))) { console.warn("Rejected unsigned agent trigger"); return; }
+  if (!flag("AGENT_CONSOLE_ENABLED")) return;
   const db = admin();
   const { data: job } = await db.from("agent_jobs").update({ status: "running", updated_at: new Date().toISOString() })
     .eq("id", id).eq("status", "queued").select("*").maybeSingle();

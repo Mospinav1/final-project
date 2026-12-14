@@ -1,0 +1,12 @@
+# Run: node scripts/static-server.mjs (port 4173), then: node knowledge/pwa-mobile-engineer/examples/pwa-check.mjs
+# (Run 2026-12-14, chromium at /opt/pw-browsers/chromium, sw.js version aeroprice-v2; cache list shortened to the key lines)
+manifest: name=AeroPrice start_url=/#/ display=standalone
+icons (src, declared, purpose, decoded size):
+  /icons/icon-192.png          192x192  any       192x192
+  /icons/icon-512.png          512x512  any       512x512
+  /icons/icon-maskable-512.png 512x512  maskable  512x512
+cache keys: ["aeroprice-v2"]
+cached: /, /index.html, /styles.css, /app.js, /manifest.webmanifest, /icons/*.png|svg,
+        https://esm.sh/@supabase/supabase-js@2.50.0 (+ its 10 sub-modules, fetched in CORS mode)
+offline reload -> title: AeroPrice | h1: Almost ready   (shell served; h1 shows because /api/config fails offline: app.js finding)
+offline /styles.css status 200

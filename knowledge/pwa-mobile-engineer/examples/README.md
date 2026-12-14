@@ -1,0 +1,3 @@
+- pwa-check.mjs: Playwright script (manifest parses, icons decode at declared sizes, service worker caches shell, offline reload works).
+- pwa-check.output.txt: condensed real output of that run.
+- Note: the script's own output is JSON; the .output.txt is a condensed rendering of the same values.

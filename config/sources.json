@@ -1,14 +1,50 @@
 {
   "checked_on": "2026-12-14",
   "allowed": [
-    { "domain": "globalair.com", "categories": "all", "reason": "robots.txt explicitly allows Claude-User and Claude-SearchBot (ai-input=yes)", "recheck_by": "2027-06-01" },
-    { "domain": "avbuyer.com", "categories": "all", "reason": "robots.txt allows generic agents; terms have no scraping clause", "recheck_by": "2027-06-01" },
-    { "domain": "helitrader.com", "categories": "helicopters", "reason": "robots.txt blocks nothing; terms to re-read before launch", "recheck_by": "before launch" }
+    {
+      "domain": "globalair.com",
+      "categories": "all",
+      "reason": "robots.txt explicitly allows Claude-User and Claude-SearchBot (ai-input=yes)",
+      "recheck_by": "2027-06-01",
+      "checked_on": "2026-12-14",
+      "evidence": "https://www.globalair.com/robots.txt (read via Claude WebFetch; plain curl got a Cloudflare block page, not bypassed): groups Claude-User, Claude-SearchBot and * carry Content-Signal search=yes, ai-input=yes, ai-train=no; only utility paths disallowed (login, /myaircraft/, /fbo/, /airport/..., /aircraft-for-sale/aircraft-for-sale/, tracking/feeds). Listing pages not disallowed. Legal page https://www.globalair.com/press/legal.aspx returned 403 to our client, so terms not re-read; the 2026-12-14 morning review found no scraping clause.",
+      "terms_status": "not re-read (403)"
+    },
+    {
+      "domain": "avbuyer.com",
+      "categories": "all",
+      "reason": "robots.txt allows generic agents; terms have no scraping clause",
+      "recheck_by": "2027-06-01",
+      "checked_on": "2026-12-14",
+      "evidence": "https://www.avbuyer.com/robots.txt: User-agent * Crawl-delay: 1; disallows only /maintenance.html, *=undefined*, /item/upsell_counter, /compare-add, /articles/search/. Named bots MJ12bot, psbot, Yandex, PetalBot blocked. Terms https://www.avbuyer.com/terms-and-conditions (7.4k chars): advertiser/copyright text only, no scraping, robots or automated-access clause. Keep volume low (Crawl-delay 1 s).",
+      "terms_status": "no automation clause"
+    },
+    {
+      "domain": "helitrader.com",
+      "categories": "helicopters",
+      "reason": "robots.txt blocks nothing; terms to re-read before launch",
+      "recheck_by": "before launch",
+      "checked_on": "2026-12-14",
+      "evidence": "https://helitrader.com/robots.txt (301 to non-www, then 200): User-agent * Disallow: (empty, nothing blocked). Terms https://helitrader.com/terms-of-use/ (last updated 2021-08-26): no scraping/robots clause, BUT the copyright section says: 'You may not in any way make commercial or other unauthorized use, by publication, re-transmission, distribution, performance, caching, or otherwise, of material obtained through the Service, except as permitted by the Copyright Act or other law or as expressly permitted in writing'. Ambiguous for a commercial app that caches facts for 6 h. Needs owner decision.",
+      "terms_status": "RISK: caching/commercial-use clause; owner decision needed"
+    }
   ],
   "manual_only": [
-    { "domain": "controller.com", "reason": "Terms of Use section 5 forbid scraping and automated access" },
-    { "domain": "trade-a-plane.com", "reason": "robots.txt disallows search and listing pages" },
-    { "domain": "aerotrader.com", "reason": "Same owner as Trade-A-Plane; treat the same" },
-    { "domain": "planefox.com", "reason": "Owner decision D-09" }
+    {
+      "domain": "controller.com",
+      "reason": "Terms of Use section 5 forbid scraping and automated access"
+    },
+    {
+      "domain": "trade-a-plane.com",
+      "reason": "robots.txt disallows search and listing pages"
+    },
+    {
+      "domain": "aerotrader.com",
+      "reason": "Same owner as Trade-A-Plane; treat the same"
+    },
+    {
+      "domain": "planefox.com",
+      "reason": "Owner decision D-09"
+    }
   ]
 }

@@ -1,14 +1,19 @@
 import type { Config } from "@netlify/functions";
 import Anthropic from "@anthropic-ai/sdk";
-import { admin, env } from "../../src/lib/server.ts";
+import { admin, env, flag, isOwnPhotoPath, isUuid, JOB_HEADER, verifyJob } from "../../src/lib/server.ts";
 import { runValuation } from "../../src/lib/valuation.ts";
 
 /** Background function (up to 15 min). Claims a queued valuation and runs it. */
 export default async (req: Request) => {
   let id: string | undefined;
   try { id = (await req.json())?.id; } catch { return; }
-  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) return;
+  if (!isUuid(id)) return;
+  if (!verifyJob("valuation", id, req.headers.get(JOB_HEADER))) { console.warn("Rejected unsigned valuation trigger"); return; }
   const db = admin();
+  if (!flag("VALUATIONS_ENABLED")) {
+    await db.from("valuations").update({ status: "failed", error: "Valuations are paused right now. Please try again later.", updated_at: new Date().toISOString() }).eq("id", id).eq("status", "queued");
+    return;
+  }
   const { data: job } = await db.from("valuations").update({ status: "running", progress: "Starting…", updated_at: new Date().toISOString() })
     .eq("id", id).eq("status", "queued").select("*").maybeSingle();
   if (!job) return; // already claimed or not found
@@ -17,7 +22,7 @@ export default async (req: Request) => {
   try {
     const photos: { media_type: string; data: string }[] = [];
     for (const path of (job.photo_paths ?? []).slice(0, 10)) {
-      if (!path.startsWith(`${job.user_id}/`)) continue;
+      if (!isOwnPhotoPath(job.user_id, path)) continue;
       const { data } = await db.storage.from("aircraft-photos").download(path);
       if (!data) continue;
       photos.push({ media_type: data.type || "image/jpeg", data: Buffer.from(await data.arrayBuffer()).toString("base64") });
