@@ -63,4 +63,43 @@ describe("Agent chat", () => {
     expect(out.proposal?.files).toEqual([{ path: "public/index.html", content: "<h1>new</h1>", old: "<h1>old</h1>" }]);
     expect(JSON.stringify(seen[1])).toContain("not allowed");
   });
+  const fakeClient = (replies: any[], seen: any[] = []) => ({ messages: { create: async (req: any) => { seen.push(JSON.parse(JSON.stringify(req))); return { ...replies.shift(), usage: { input_tokens: 1, output_tokens: 1 } }; } } }) as any;
+
+  it("uses the agent's own model, instructions and skills, and can read its knowledge folder", async () => {
+    const gh = fakeGitHub();
+    const seen: any[] = [];
+    const agent = AGENTS.find((a) => a.id === "agent-console-engineer")!;
+    const client = fakeClient([
+      { stop_reason: "tool_use", content: [{ type: "tool_use", id: "k1", name: "read_file", input: { path: "knowledge/agent-console-engineer/README.md" } }] },
+      { stop_reason: "end_turn", content: [{ type: "text", text: "Done." }] },
+    ], seen);
+    await runAgentChat(client, agent.id, [{ role: "user", content: "hi" }], gh.impl);
+    expect(seen[0].model).toMatch(/^claude-/);
+    expect(seen[0].system).toContain(agent.prompt.slice(0, 60));
+    expect(seen[0].system).toContain('<skill name="github-commits">');
+    expect(seen[0].system).toContain("knowledge/agent-console-engineer/");
+    expect(gh.calls.some((c) => c.url.includes("/contents/knowledge/agent-console-engineer/README.md?ref=main"))).toBe(true);
+  });
+
+  it("starts the window on a user turn and rejects duplicate paths", async () => {
+    const gh = fakeGitHub();
+    const seen: any[] = [];
+    const msgs: any[] = [];
+    for (let i = 0; i < 21; i++) msgs.push({ role: i % 2 ? "assistant" : "user", content: `m${i}` });
+    const client = fakeClient([
+      { stop_reason: "tool_use", content: [{ type: "tool_use", id: "d1", name: "propose_changes", input: { summary: "dup", files: [{ path: "public/a.js", content: "1" }, { path: "public/a.js", content: "2" }] } }] },
+      { stop_reason: "end_turn", content: [{ type: "text", text: "ok" }] },
+    ], seen);
+    const out = await runAgentChat(client, "qa-engineer", msgs, gh.impl);
+    expect(seen[0].messages[0].role).toBe("user");
+    expect(out.proposal).toBeNull();
+    expect(JSON.stringify(seen[1].messages)).toContain("only once");
+  });
+
+  it("says so when the answer is cut off", async () => {
+    const client = fakeClient([{ stop_reason: "max_tokens", content: [{ type: "text", text: "Here is" }] }]);
+    const out = await runAgentChat(client, "qa-engineer", [{ role: "user", content: "x" }], fakeGitHub().impl);
+    expect(out.reply).toContain("cut off");
+    expect(out.proposal).toBeNull();
+  });
 });

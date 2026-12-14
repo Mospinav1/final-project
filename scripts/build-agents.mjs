@@ -2,8 +2,9 @@
 // so Netlify Functions can import it as a module (files read with fs at runtime are not bundled).
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url)); // decodes %20 etc. and works on Windows
 const brains = readFileSync(join(root, "docs/agent-brains.md"), "utf8");
 
 function frontmatter(text) {
