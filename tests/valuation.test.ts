@@ -56,4 +56,33 @@ describe("runValuation", () => {
     const out = await runValuation(client, { subject }, []);
     expect(out.result.status).toBe("not_enough_comparables");
   });
+
+  it("continues after pause_turn, counts fetches and keeps server tool error codes", async () => {
+    let n = 0;
+    const calls: any[] = [];
+    const client = { messages: { create: async (req: any) => {
+      calls.push(JSON.parse(JSON.stringify(req)));
+      if (!req.tools.some((t: any) => t.name === "report_listings")) return { stop_reason: "end_turn", usage: {}, content: [{ type: "text", text: "no photos" }] };
+      n++;
+      if (n === 1) return { stop_reason: "pause_turn", usage: { input_tokens: 10, output_tokens: 5, server_tool_use: { web_search_requests: 2, web_fetch_requests: 1 } },
+        content: [{ type: "web_fetch_tool_result", content: { type: "web_fetch_tool_result_error", error_code: "url_not_allowed" } }] };
+      return { stop_reason: "tool_use", usage: { input_tokens: 10, output_tokens: 5, server_tool_use: { web_search_requests: 1 } },
+        content: [{ type: "tool_use", name: "report_listings", input: { listings: [], notes: "none" } }] };
+    } } } as any;
+    const out = await runValuation(client, { subject }, []);
+    expect(calls.filter((c) => c.tools.some((t: any) => t.name === "report_listings"))).toHaveLength(2);
+    expect(out.usage.web_search_requests).toBe(3);
+    expect(out.usage.web_fetch_requests).toBe(1);
+    expect(out.usage.tool_errors).toEqual(["url_not_allowed"]);
+  });
+
+  it("ignores a report cut off by max_tokens and survives a failing photo call", async () => {
+    const client = { messages: { create: async (req: any) => {
+      if (!req.tools.some((t: any) => t.name === "report_listings")) throw new Error("boom");
+      return { stop_reason: "max_tokens", usage: {}, content: [{ type: "tool_use", name: "report_listings", input: { listings: [listing({})], notes: "" } }] };
+    } } } as any;
+    const out = await runValuation(client, { subject }, [{ media_type: "image/jpeg", data: "AAAA" }]);
+    expect(out.result.status).toBe("not_enough_comparables");
+    expect(out.condition).toBeNull();
+  });
 });

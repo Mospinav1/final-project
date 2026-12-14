@@ -45,8 +45,8 @@ describe("GitHub commits", () => {
 });
 
 describe("Agent chat", () => {
-  it("bundles all 13 agents with personas", () => {
-    expect(AGENTS.length).toBe(13);
+  it("bundles all 14 agents with personas", () => {
+    expect(AGENTS.length).toBe(14);
     expect(AGENTS.find((a) => a.id === "ui-designer-apple-liquid-glass")?.persona).toBe("Sable");
   });
   it("turns a propose_changes call into a proposal with the old content, and rejects bad paths", async () => {

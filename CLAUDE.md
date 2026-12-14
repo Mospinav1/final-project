@@ -22,6 +22,7 @@ This repo is built and maintained by a team of expert subagents in `.claude/agen
 | `ux-designer-apple-hig` (Wren) | Flows and wording |
 | `qa-engineer` | Tests and release gate |
 | `netlify-engineer` | Deploy config, functions, env vars |
+| `supabase-auth-engineer` (Sage) | Login, roles, RLS and storage policies |
 
 ## How the team works
 - **The orchestrator runs experts in parallel.** It plans work in waves and launches every expert whose inputs are ready at the same time; it waits only when one expert needs another's output.

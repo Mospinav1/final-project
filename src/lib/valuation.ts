@@ -24,9 +24,12 @@ export async function runValuation(
 ): Promise<ValuationOutput> {
   const subject = Subject.parse(input.subject);
   await progress("Searching listing sites for comparable aircraft…");
+  const emptyUsage: Usage = { input_tokens: 0, output_tokens: 0, web_search_requests: 0, web_fetch_requests: 0 };
   const [found, photo] = await Promise.all([
     findComparables(client, subject),
-    analysePhotos(client, photos, subject.description + (subject.defects ? `\nKnown defects: ${subject.defects}` : "")),
+    // A photo-analysis failure must not lose the valuation: continue without condition signals.
+    analysePhotos(client, photos, subject.description + (subject.defects ? `\nKnown defects: ${subject.defects}` : ""))
+      .catch(() => ({ signals: null, usage: emptyUsage })),
   ]);
   await progress("Checking and converting prices to US dollars…");
   const web = await toComparables(found.listings, { fetchImpl });
@@ -37,6 +40,8 @@ export async function runValuation(
     input_tokens: found.usage.input_tokens + photo.usage.input_tokens,
     output_tokens: found.usage.output_tokens + photo.usage.output_tokens,
     web_search_requests: found.usage.web_search_requests,
+    web_fetch_requests: found.usage.web_fetch_requests,
+    ...(found.usage.tool_errors?.length ? { tool_errors: found.usage.tool_errors } : {}),
   };
   return {
     result, condition: photo.signals, search_notes: found.notes.slice(0, 1000),

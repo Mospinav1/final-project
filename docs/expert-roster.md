@@ -2,7 +2,7 @@
 
 **Architecture decision (for the roster):** AeroPrice is a PWA on Netlify: a static front end, Netlify Functions (incl. background functions) for Claude (web search, web fetch, vision), currency and GitHub calls, and Supabase for login, data and photos. No other servers.
 
-## The agents (13)
+## The agents (14)
 
 | # | Agent (file name) | One-line job | Required? |
 |---|---|---|---|
@@ -19,8 +19,9 @@
 | 11 | `ux-designer-apple-hig` (**Wren**) | Owns the flow: the aircraft input form, how results, comparables and uncertainty are explained, following Apple's Human Interface Guidelines. | Required |
 | 12 | `qa-engineer` | Tests everything: pricing unit tests, recorded-API tests, Playwright end-to-end on phone layouts, accessibility scans, the Approve flow with a mocked GitHub. Release gate. | Required |
 | 13 | `netlify-engineer` | Deploys: `netlify.toml`, functions (sync vs. background), environment variables, headers/CSP, redirects, build, function time limits. | Required |
+| 14 | `supabase-auth-engineer` (**Sage**) | Login and data access: Supabase Auth (email/password + Google), `super_admin` role in `public.profiles`, RLS and storage policies, redirect URLs, browser session handling, the owner's setup steps. | Required |
 
-Login (Supabase Auth) gets its own `supabase-auth-engineer` in step 11, added by `agent-builder`, as the method prescribes.
+Login (Supabase Auth) has its own `supabase-auth-engineer`, added by `agent-builder` in step 11.
 
 ## Skills (shared playbooks in `.claude/skills/`)
 
@@ -40,3 +41,4 @@ Login (Supabase Auth) gets its own `supabase-auth-engineer` in step 11, added by
 | `apple-design-language` | HIG principles, liquid-glass materials, type scale, spacing, motion, accessibility in Apple style. | ui-designer-apple-liquid-glass, ux-designer-apple-hig, pwa-mobile-engineer |
 | `testing-playbook` | Vitest unit tests, recorded fixtures, Playwright on phone viewports, axe scans, mocked Claude/GitHub. | qa-engineer, every engineer writing code |
 | `agent-authoring` | How to write a Claude Code subagent and skill (frontmatter, tools, `skills:` field, model choice, knowledge folder). | agent-builder, orchestrator |
+| `supabase-auth` | Email/password + Google with PKCE, `super_admin` in `public.profiles`, RLS and storage policy rules, redirect URLs, owner setup steps. | supabase-auth-engineer, security-engineer, software-architect |

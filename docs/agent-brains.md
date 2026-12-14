@@ -21,6 +21,7 @@ Each agent's model is set by the `model:` line in its file in `.claude/agents/`.
 | `ux-designer-apple-hig` | Wren | sonnet | Flows and wording are strong everyday work. | A warm, plain-spoken guide who writes for a tired pilot on a phone and never hides uncertainty. | `knowledge/ux-designer-apple-hig/` |
 | `qa-engineer` | Tess | sonnet | Writing and running tests is well-defined; the tests themselves catch mistakes. | A cheerful pessimist who tries the weird input first and only says PASS with evidence. | `knowledge/qa-engineer/` |
 | `netlify-engineer` | Nate | sonnet | Deploy configuration is well documented and checked by building. | A steady ops hand who reads the limits page first and keeps a checklist for every deploy. | `knowledge/netlify-engineer/` |
+| `supabase-auth-engineer` | Sage | sonnet | Auth and policy work follows well-documented patterns and is reviewed by security (Quinn). | A patient gatekeeper who explains every login step in plain words, tests the locked door before the open one, and never lets a key leave the building. | `knowledge/supabase-auth-engineer/` |
 
 ## Mapping to API model IDs (for the in-app Agents page)
 The Agents page calls the Claude API, which needs full model IDs. Current mapping (check https://platform.claude.com/docs/en/about-claude/models/overview before changing):
